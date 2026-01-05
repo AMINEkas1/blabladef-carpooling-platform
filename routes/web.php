@@ -59,6 +59,9 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/messages/{index}', [MessageController::class, 'destroy'])->name('messages.destroy');
 
+    // Import du fichier de trajets
+    Route::get('/import', [ImportController::class, 'show'])->name('import.show');
+    Route::post('/import', [ImportController::class, 'store'])->name('import.store'); 
 });
 
 
