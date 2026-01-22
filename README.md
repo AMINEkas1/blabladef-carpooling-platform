@@ -5,7 +5,7 @@ Projet développé par : ABDOU Imane, AITHAMADI Outman, KASSEMI Mohamed Amine, W
 
 Pour lancer pour la première fois le projet entrez dans un terminal :
 'composer update' (ou 'composer install')
-'bun i'
+'bun i' (npm install -g bun, si il n'est pas encore installé)
 'php artisan key:generate'
 'php artisan migrate:fresh --seed'
 
