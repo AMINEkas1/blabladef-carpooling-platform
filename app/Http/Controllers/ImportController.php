@@ -4,12 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-<<<<<<< HEAD
-use Illuminate\Support\Facades\Storage;
-=======
 use Spatie\SimpleExcel\SimpleExcelReader;
 use Carbon\Carbon;
->>>>>>> feature/import-excel
 
 class ImportController extends Controller
 {
@@ -30,25 +26,8 @@ class ImportController extends Controller
             'file' => 'required|mimes:xlsx,csv|max:10240',
         ]);
 
-<<<<<<< HEAD
-        if ($request->hasFile('file')) {
-            try {
-                $file = $request->file('file');
-                $filename = 'artemis_import_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('imports', $filename);
-
-                Log::info("Fichier importé et stocké : " . $path);
-
-                return back()->with('success', 'Le fichier a été téléchargé et est en attente de traitement.');
-
-            } catch (\Exception $e) {
-                Log::error("Erreur lors de l'upload : " . $e->getMessage());
-                return back()->withErrors(['file' => "Erreur lors de l'enregistrement du fichier."]);
-            }
-=======
         if (!$request->hasFile('file')) {
             return back()->withErrors(['file' => 'Aucun fichier détecté']);
->>>>>>> feature/import-excel
         }
 
         $file = $request->file('file');
