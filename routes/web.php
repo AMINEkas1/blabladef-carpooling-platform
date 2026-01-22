@@ -7,6 +7,7 @@ use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\ImportController;
 
 Route::get('/', function () {
     return view('auth.login');

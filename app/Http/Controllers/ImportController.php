@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
+
 class ImportController extends Controller
 {
     /**
@@ -20,19 +21,24 @@ class ImportController extends Controller
      */
     public function store(Request $request)
     {
-        // Validation du fichier (Excel ou Csv)
         $request->validate([
             'file' => 'required|mimes:xlsx,xls,csv|max:10240',
         ]);
 
-        if($request->hasFile('file')) {
-            $file = $request->file('file');
+        if ($request->hasFile('file')) {
+            try {
+                $file = $request->file('file');
+                $filename = 'artemis_import_' . now()->format('Ymd_His') . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('imports', $filename);
 
-            Log::info("Fichier importé");
+                Log::info("Fichier importé et stocké : " . $path);
 
+                return back()->with('success', 'Le fichier a été téléchargé et est en attente de traitement.');
 
-
-            return back()->with('success', 'Le fichier a été importé avec succès.');
+            } catch (\Exception $e) {
+                Log::error("Erreur lors de l'upload : " . $e->getMessage());
+                return back()->withErrors(['file' => "Erreur lors de l'enregistrement du fichier."]);
+            }
         }
         
         return back()->withErrors(['file' => 'Aucun fichier détecté']);
