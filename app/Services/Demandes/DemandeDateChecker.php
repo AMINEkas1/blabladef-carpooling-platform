@@ -8,6 +8,9 @@ class DemandeDateChecker
 {
     private float $durationToleranceHours = 0.5;
 
+    /**
+     * Vérifie toutes les demandes pour les erreurs de date
+     */
     public function checkAll(array $demandes): array
     {
         $errors = [];
@@ -27,6 +30,9 @@ class DemandeDateChecker
         return $errors;
     }
 
+    /**
+     * Vérifie une seule demande pour les erreurs de date
+     */
     public function checkSingle(array $demande): array
     {
         $errors = [];
@@ -43,7 +49,6 @@ class DemandeDateChecker
         }
 
         if ($aller instanceof Carbon && $retour instanceof Carbon) {
-
             if ($retour->lessThanOrEqualTo($aller)) {
                 $errors[] = "date_retour <= date_aller";
             }
@@ -62,52 +67,66 @@ class DemandeDateChecker
         return $errors;
     }
 
-    public function findOverlapsByPostalCode(array $demandes): array
+    /**
+     * Regroupe les demandes par code postal dont les dates de départ et retour
+     * sont proches selon une tolérance delta (en heures)
+     */
+    public function findGroupsByDateProximityByPostalCode(array $demandes, float $deltaHours = 24): array
     {
-        $overlaps = [];
+        $groupsByProximity = [];
 
         $groups = collect($demandes)->groupBy(fn($d) => $d['postal_code'] ?? 'UNKNOWN');
 
         foreach ($groups as $postalCode => $group) {
+            $sorted = $group->sortBy(fn($d) => $d['date_aller_dt']?->timestamp ?? PHP_INT_MAX)->values();
 
-            $sorted = $group->sortBy(function ($d) {
-                $aller = $d['date_aller_dt'] ?? null;
-                return $aller ? $aller->timestamp : PHP_INT_MAX;
-            })->values();
+            $usedIndexes = [];
 
-            for ($i = 0; $i < $sorted->count() - 1; $i++) {
-
-                $current = $sorted[$i];
-                $next = $sorted[$i + 1];
-
-                $currentStart = $current['date_aller_dt'] ?? null;
-                $currentEnd = $current['date_retour_dt'] ?? null;
-                $nextStart = $next['date_aller_dt'] ?? null;
-                $nextEnd = $next['date_retour_dt'] ?? null;
-
-                if (!$currentStart || !$currentEnd || !$nextStart || !$nextEnd) {
+            for ($i = 0; $i < $sorted->count(); $i++) {
+                if (in_array($i, $usedIndexes)) {
                     continue;
                 }
 
-                // overlap si current.end > next.start
-                if ($currentEnd->gt($nextStart)) {
-                    $overlaps[] = [
-                        'postal_code' => $postalCode,
-                        'demande_1' => $current['label'] ?? null,
-                        'demande_2' => $next['label'] ?? null,
-                        'interval_1' => [
-                            $current['date_aller'] ?? null,
-                            $current['date_retour'] ?? null
-                        ],
-                        'interval_2' => [
-                            $next['date_aller'] ?? null,
-                            $next['date_retour'] ?? null
-                        ],
-                    ];
+                $current = $sorted[$i];
+                $currentStart = $current['date_aller_dt'] ?? null;
+                $currentEnd = $current['date_retour_dt'] ?? null;
+
+                if (!$currentStart || !$currentEnd) {
+                    continue;
+                }
+
+                $groupProximity = [$current['label'] ?? null];
+                $usedIndexes[] = $i;
+
+                for ($j = $i + 1; $j < $sorted->count(); $j++) {
+                    if (in_array($j, $usedIndexes)) {
+                        continue;
+                    }
+
+                    $next = $sorted[$j];
+                    $nextStart = $next['date_aller_dt'] ?? null;
+                    $nextEnd = $next['date_retour_dt'] ?? null;
+
+                    if (!$nextStart || !$nextEnd) {
+                        continue;
+                    }
+
+                    // Vérifie si départ et retour sont proches dans la tolérance delta
+                    if (
+                        abs($currentStart->diffInHours($nextStart)) <= $deltaHours &&
+                        abs($currentEnd->diffInHours($nextEnd)) <= $deltaHours
+                    ) {
+                        $groupProximity[] = $next['label'] ?? null;
+                        $usedIndexes[] = $j;
+                    }
+                }
+
+                if (count($groupProximity) > 1) {
+                    $groupsByProximity[$postalCode][] = $groupProximity;
                 }
             }
         }
 
-        return $overlaps;
+        return $groupsByProximity;
     }
 }

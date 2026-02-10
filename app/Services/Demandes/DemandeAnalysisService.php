@@ -18,14 +18,14 @@ class DemandeAnalysisService
         // 2) sort
         $sorted = $this->sorter->sortByPostalCodeThenDate($normalized);
 
-        // 3) group
+        // 3) group by postal code
         $grouped = $this->sorter->groupByPostalCode($sorted);
 
         // 4) date checks
         $dateErrors = $this->dateChecker->checkAll($normalized);
 
-        // 5) overlaps
-        $overlaps = $this->dateChecker->findOverlapsByPostalCode($normalized);
+        // 5) group by proximity (ancien overlaps remplacé)
+        $groupsByProximity = $this->dateChecker->findGroupsByDateProximityByPostalCode($normalized, 24);
 
         // On retire Carbon avant JSON
         $normalizedClean = $this->removeCarbonFields($normalized);
@@ -41,7 +41,7 @@ class DemandeAnalysisService
             'sorted' => $sortedClean,
             'grouped_by_postal_code' => $groupedClean,
             'date_errors' => $dateErrors,
-            'overlaps' => $overlaps,
+            'groups_by_proximity' => $groupsByProximity,
         ];
     }
 
