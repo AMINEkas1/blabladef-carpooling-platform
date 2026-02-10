@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Spatie\SimpleExcel\SimpleExcelReader;
 use Carbon\Carbon;
+use App\Services\Demandes\DemandeAnalysisService;
 
 class ImportController extends Controller
 {
@@ -20,7 +21,7 @@ class ImportController extends Controller
     /**
      * Traite le fichier uploadé.
      */
-    public function store(Request $request)
+    public function store(Request $request, DemandeAnalysisService $analysisService)
     {
         $request->validate([
             'file' => 'required|mimes:xlsx,csv|max:10240',
@@ -50,7 +51,7 @@ class ImportController extends Controller
                 continue;
             }
 
-            // Extraction colonnes par NOM 
+            // Extraction colonnes par NOM
             $label       = $row['Label mission'] ?? null;
             $categorie   = $row['Catégorisation'] ?? null;
             $dateAller   = $this->parseExcelDate($row['Date effet à obtenir aller'] ?? null);
@@ -59,16 +60,17 @@ class ImportController extends Controller
             $statut      = $row['Statut'] ?? null;
             $antenne     = $row['Antenne'] ?? null;
 
-            // Calcul durée
+            // Calcul durée (⚠️ mieux en minutes)
             $dureeHeures = null;
             if ($dateAller && $dateRetour) {
-                $dureeHeures = $dateAller->diffInHours($dateRetour);
+                $dureeHeures = $dateAller->diffInMinutes($dateRetour) / 60;
             }
 
-            // Exemple opération string
-            $categorieSlug = strtolower(str_replace(' ', '_', $categorie));
+            // slug categorie
+            $categorieSlug = $categorie
+                ? strtolower(str_replace(' ', '_', $categorie))
+                : null;
 
-            // Stockage résultat
             $resultats[] = [
                 'label'          => $label,
                 'categorie'      => $categorie,
@@ -84,7 +86,10 @@ class ImportController extends Controller
             $index++;
         }
 
-        return response()->json($resultats);
+        // 🔥 ICI : analyse + tri + check
+        $analysis = $analysisService->analyze($resultats);
+
+        return response()->json($analysis);
     }
 
     /**
@@ -94,7 +99,10 @@ class ImportController extends Controller
     {
         if (!$value) return null;
 
-        
-        return Carbon::parse($value);
+        try {
+            return Carbon::parse($value);
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 }
