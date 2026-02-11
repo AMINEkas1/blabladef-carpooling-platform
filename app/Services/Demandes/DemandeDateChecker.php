@@ -72,61 +72,44 @@ class DemandeDateChecker
      * sont proches selon une tolérance delta (en heures)
      */
     public function findGroupsByDateProximityByPostalCode(array $demandes, float $deltaHours = 24): array
-    {
-        $groupsByProximity = [];
+{
+    $results = [];
+    $groups = collect($demandes)->groupBy(fn($d) => $d['postal_code'] ?? 'UNKNOWN');
 
-        $groups = collect($demandes)->groupBy(fn($d) => $d['postal_code'] ?? 'UNKNOWN');
+    foreach ($groups as $postalCode => $group) {
+        // 1. TRIER (comme demandé par le prof)
+        $sorted = $group->sortBy(fn($d) => $d['date_aller_dt']?->timestamp)->values();
+        $n = $sorted->count();
 
-        foreach ($groups as $postalCode => $group) {
-            $sorted = $group->sortBy(fn($d) => $d['date_aller_dt']?->timestamp ?? PHP_INT_MAX)->values();
+        for ($i = 0; $i < $n; $i++) {
+            $trajetA = $sorted[$i];
 
-            $usedIndexes = [];
+            for ($j = $i + 1; $j < $n; $j++) {
+                $trajetB = $sorted[$j];
 
-            for ($i = 0; $i < $sorted->count(); $i++) {
-                if (in_array($i, $usedIndexes)) {
-                    continue;
+                // Étape 1 : Écart au départ
+                $ecartDepart = $trajetA['date_aller_dt']->diffInMinutes($trajetB['date_aller_dt']) / 60;
+
+                // OPTIMISATION CRITIQUE (Le fameux BREAK)
+                if ($ecartDepart > $deltaHours) {
+                    break; // On sort de la boucle j, on passe au prochain i
                 }
 
-                $current = $sorted[$i];
-                $currentStart = $current['date_aller_dt'] ?? null;
-                $currentEnd = $current['date_retour_dt'] ?? null;
+                // Étape 2 : Écart à l'arrivée (Valeur absolue)
+                $ecartArrivee = abs($trajetA['date_retour_dt']->diffInMinutes($trajetB['date_retour_dt']) / 60);
 
-                if (!$currentStart || !$currentEnd) {
-                    continue;
-                }
-
-                $groupProximity = [$current['label'] ?? null];
-                $usedIndexes[] = $i;
-
-                for ($j = $i + 1; $j < $sorted->count(); $j++) {
-                    if (in_array($j, $usedIndexes)) {
-                        continue;
-                    }
-
-                    $next = $sorted[$j];
-                    $nextStart = $next['date_aller_dt'] ?? null;
-                    $nextEnd = $next['date_retour_dt'] ?? null;
-
-                    if (!$nextStart || !$nextEnd) {
-                        continue;
-                    }
-
-                    // Vérifie si départ et retour sont proches dans la tolérance delta
-                    if (
-                        abs($currentStart->diffInHours($nextStart)) <= $deltaHours &&
-                        abs($currentEnd->diffInHours($nextEnd)) <= $deltaHours
-                    ) {
-                        $groupProximity[] = $next['label'] ?? null;
-                        $usedIndexes[] = $j;
-                    }
-                }
-
-                if (count($groupProximity) > 1) {
-                    $groupsByProximity[$postalCode][] = $groupProximity;
+                // Étape 3 : Validation
+                if ($ecartArrivee <= $deltaHours) {
+                    $results[$postalCode][] = [
+                        'paires' => [$trajetA['label'], $trajetB['label']],
+                        'ecart_depart' => $ecartDepart,
+                        'ecart_arrivee' => $ecartArrivee
+                    ];
                 }
             }
         }
-
-        return $groupsByProximity;
     }
+
+    return $results;
+}
 }
