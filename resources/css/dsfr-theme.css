@@ -1,0 +1,88 @@
+/* Styles personnalisés pour l'intégration DSFR */
+
+/* Variables CSS DSFR pour les thèmes */
+:root {
+    --background-default-grey: #f6f6f6;
+    --background-alt-grey: #ffffff;
+    --border-default-grey: #dddddd;
+    --text-default-grey: #161616;
+    --text-title-grey: #161616;
+    --text-mention-grey: #666666;
+}
+
+:root[data-fr-theme="dark"] {
+    --background-default-grey: #1e1e1e;
+    --background-alt-grey: #242424;
+    --border-default-grey: #3a3a3a;
+    --text-default-grey: #f6f6f6;
+    --text-title-grey: #f6f6f6;
+    --text-mention-grey: #9c9c9c;
+}
+
+/* Style du body pour suivre le thème */
+body {
+    background-color: var(--background-default-grey);
+    color: var(--text-default-grey);
+    font-family: "Marianne", arial, sans-serif;
+}
+
+/* Headers */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-title-grey);
+}
+
+/* Cards DSFR */
+.fr-card {
+    background-color: var(--background-alt-grey);
+    border: 1px solid var(--border-default-grey);
+    border-radius: 0.25rem;
+}
+
+.fr-card--shadow {
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+/* Formulaires */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+    background-color: var(--background-alt-grey) !important;
+    color: var(--text-default-grey) !important;
+    border: 1px solid var(--border-default-grey) !important;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+select:focus,
+textarea:focus {
+    border-color: #000091 !important;
+    outline: 2px solid #000091 !important;
+    outline-offset: 2px;
+}
+
+/* Checkbox styling */
+input[type="checkbox"] {
+    accent-color: #000091;
+    border-color: var(--border-default-grey);
+}
+
+/* Labels */
+label {
+    color: var(--text-default-grey);
+}
+
+/* Liens */
+a {
+    color: #000091;
+}
+
+:root[data-fr-theme="dark"] a {
+    color: #8585f6;
+}

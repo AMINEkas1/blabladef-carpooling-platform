@@ -41,7 +41,7 @@
            
 
             @if (Route::has('password.request'))
-                <a class="text-sm text-gray-600 light:text-gray-400 hover:text-gray-900 light:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 light:focus:ring-offset-gray-800 "
+                <a class="fr-link"
                     href="{{ route('password.request') }}">
                     {{ __('Mot de passe oublié?') }}
                 </a>
@@ -51,7 +51,7 @@
 
         <div class="flex items-center justify-content-between mt-4">
 
-            <a class="text-sm text-gray-600 light:text-gray-400 hover:text-gray-900 light:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 light:focus:ring-offset-gray-800"
+            <a class="fr-link"
                 href="{{ route('register') }}">
                 {{ __('Créer un compte') }}
             </a>

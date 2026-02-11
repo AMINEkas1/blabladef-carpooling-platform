@@ -4,15 +4,15 @@
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl leading-tight" style="color: var(--text-title-grey);">
             {{ __('Recherche d\'un covoiturage') }}
         </h2>
     </x-slot>
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <h1 class="text-2xl mb-6">Rechercher un covoiturage</h1>
+            <div class="fr-card fr-card--shadow p-6" style="background-color: var(--background-default-grey);">
+                <h1 class="text-2xl mb-6" style="color: var(--text-title-grey);">Rechercher un covoiturage</h1>
 
                 <form action="{{ route('dashboard.search') }}" method="GET" id="searchForm">
 
@@ -44,7 +44,7 @@
 
                     <div id="jours-semaine" class="mb-4" style="display: none;">
                         <x-input-label :value="__('Jours de la semaine')" />
-                        <div class="flex flex-wrap space-x-4">
+                        <div class="flex flex-wrap space-x-4" style="color: var(--text-default-grey);">
                             <label><input type="checkbox" name="jours[]" value="lundi" class="mr-2">Lundi</label>
                             <label><input type="checkbox" name="jours[]" value="mardi" class="mr-2">Mardi</label>
                             <label><input type="checkbox" name="jours[]" value="mercredi" class="mr-2">Mercredi</label>
@@ -72,7 +72,7 @@
 
                         <div>
                             <button type="button" id="swap-locations"
-                                class="btn btn-outline-secondary mt-2 mb-4 mt-4"><i
+                                class="fr-btn fr-btn--secondary mt-2 mb-4 mt-4"><i
                                     class="bi bi-arrow-left-right"></i></button>
                         </div>
 

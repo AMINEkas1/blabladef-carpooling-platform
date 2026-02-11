@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white light:bg-gray-800 border-b border-gray-100 light:border-gray-700">
+<nav x-data="{ open: false }" style="background-color: var(--background-default-grey); border-bottom: 1px solid var(--border-default-grey);">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -39,10 +39,19 @@
             </div>
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
+                <!-- Bouton Paramètres d'affichage -->
+                <button class="fr-btn fr-btn--tertiary-no-outline fr-icon-theme-fill" 
+                        aria-controls="fr-theme-modal" 
+                        data-fr-opened="false"
+                        title="Paramètres d'affichage"
+                        style="margin-right: 1rem;">
+                    Paramètres d'affichage
+                </button>
+                
                 <x-dropdown width="48">
 
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 light:text-gray-400 bg-white light:bg-gray-800 hover:text-gray-700 light:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
+                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md" style="color: var(--text-default-grey); background-color: var(--background-default-grey);">
                             <div>{{ Auth::user()->firstname }} {{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
@@ -75,7 +84,7 @@
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 light:text-gray-500 hover:text-gray-500 light:hover:text-gray-400 hover:bg-gray-100 light:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 light:focus:bg-gray-900 focus:text-gray-500 light:focus:text-gray-400 transition duration-150 ease-in-out">
+                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md" style="color: var(--text-default-grey);">
                     <!-- <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -114,10 +123,10 @@
         </div>
 
         <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200 light:border-gray-600">
+        <div class="pt-4 pb-1" style="border-top: 1px solid var(--border-default-grey);">
             <div class="px-4">
-                <div class="font-medium text-base text-gray-800 light:text-gray-200">{{ Auth::user()->firstname }} {{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+                <div class="font-medium text-base" style="color: var(--text-default-grey);">{{ Auth::user()->firstname }} {{ Auth::user()->name }}</div>
+                <div class="font-medium text-sm" style="color: var(--text-mention-grey);">{{ Auth::user()->email }}</div>
             </div>
 
             <div class="mt-3 space-y-1">
