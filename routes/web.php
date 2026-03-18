@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\MissionImportController;
+use App\Http\Controllers\RegroupementController;
+
+
 
 Route::get('/', function () {
     return view('auth.login');
@@ -15,7 +20,9 @@ Route::get('/', function () {
 
 
 Route::get('/vosTrajets', [TrajetController::class, 'vosTrajets'])->name('trajets.vosTrajets');
-
+// Import du fichier de trajets
+//Route::get('/import', [ImportController::class, 'show'])->name('import.show');
+//Route::post('/import', [ImportController::class, 'store'])->name('import.store');
 
 
 
@@ -43,7 +50,7 @@ Route::middleware('auth')->group(function () {
     //Annulation d'une réservation
     Route::post('/reservations/cancel/{id_passager}/{id_trajet}', [ReservationController::class, 'cancel'])->name('reservations.cancel');
 
-    //Accepter une reservation 
+    //Accepter une reservation
     Route::post('/reservations/{id_passager}/{id_trajet}/accept', [TrajetController::class, 'accept'])->name('reservations.accept');
     //Refuser une reservation
     Route::post('/reservations/{id_passager}/{id_trajet}/refuse', [TrajetController::class, 'refuse'])->name('reservations.refuse');
@@ -60,13 +67,16 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/messages/{index}', [MessageController::class, 'destroy'])->name('messages.destroy');
 
-    // Import du fichier de trajets
-    Route::get('/import', [ImportController::class, 'show'])->name('import.show');
-    Route::post('/import', [ImportController::class, 'store'])->name('import.store'); 
+
 });
 
 
 Route::get('/communes/{code_postal}', [RegisteredUserController::class, 'getCommunesByPostalCode']);
 
+Route::get('/recherche', [SearchController::class, 'index'])->name('recherche.index');
+
+Route::get('/missions/import', [MissionImportController::class, 'show'])->name('missions.import');
+Route::post('/missions/import', [MissionImportController::class, 'store'])->name('missions.store');
+Route::get('/regroupements', [RegroupementController::class, 'index'])->name('regroupements.index');
 
 require __DIR__ . '/auth.php';
