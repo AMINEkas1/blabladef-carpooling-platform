@@ -57,48 +57,55 @@ class RegroupementController extends Controller
     }
 
     private function creerGrappes($missions, $champDate, $rayon, $margeHeure)
-    {
-        $grappes = [];
+{
+    $grappes = [];
+    $dejaGroupe = [];
 
-        foreach ($missions as $mission) {
-            if (!$mission->commune || !$mission->commune->latitude) continue;
-
-            $placeTrouvee = false;
-
-            foreach ($grappes as $key => $grappe) {
-                // On compare la mission avec la première mission de la grappe
-                $missionRef = $grappe[0];
-
-                if (!$missionRef->commune || !$missionRef->commune->latitude) continue;
-
-                $date1 = Carbon::parse($mission->$champDate);
-                $date2 = Carbon::parse($missionRef->$champDate);
-                $diffHeures = abs($date1->diffInMinutes($date2)) / 60;
-
-                if ($diffHeures <= $margeHeure) {
-                    $lat1 = (float) str_replace(',', '.', $missionRef->commune->latitude);
-                    $lon1 = (float) str_replace(',', '.', $missionRef->commune->longitude);
-                    $lat2 = (float) str_replace(',', '.', $mission->commune->latitude);
-                    $lon2 = (float) str_replace(',', '.', $mission->commune->longitude);
-
-                    $distance = $this->calculerDistance($lat1, $lon1, $lat2, $lon2);
-
-                    if ($distance <= $rayon) {
-                        $grappes[$key][] = $mission;
-                        $placeTrouvee = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!$placeTrouvee) {
-                $grappes[] = [$mission];
-            }
-        }
-
-        return $grappes;
+    // OPTIMISATION : On pré-calcule les coordonnées et les timestamps AVANT les boucles
+    $data = [];
+    foreach ($missions as $m) {
+        $data[$m->id] = [
+            'mission' => $m,
+            'time' => strtotime($m->$champDate), // Beaucoup plus rapide que Carbon::parse
+            'lat' => (float) str_replace(',', '.', $m->commune->latitude),
+            'lon' => (float) str_replace(',', '.', $m->commune->longitude),
+        ];
     }
 
+    $ids = array_keys($data);
+    $count = count($ids);
+
+    for ($i = 0; $i < $count; $i++) {
+        $id1 = $ids[$i];
+        if (isset($dejaGroupe[$id1])) continue;
+
+        $nouvelleGrappe = [$data[$id1]['mission']];
+        $dejaGroupe[$id1] = true;
+
+        for ($j = $i + 1; $j < $count; $j++) {
+            $id2 = $ids[$j];
+            if (isset($dejaGroupe[$id2])) continue;
+
+            // 1. Check du temps (en secondes pour la vitesse)
+            $diffSeconds = abs($data[$id1]['time'] - $data[$id2]['time']);
+            if ($diffSeconds <= ($margeHeure * 3600)) {
+
+                // 2. Check de la distance
+                $distance = $this->calculerDistance(
+                    $data[$id1]['lat'], $data[$id1]['lon'],
+                    $data[$id2]['lat'], $data[$id2]['lon']
+                );
+
+                if ($distance <= $rayon) {
+                    $nouvelleGrappe[] = $data[$id2]['mission'];
+                    $dejaGroupe[$id2] = true;
+                }
+            }
+        }
+        $grappes[] = $nouvelleGrappe;
+    }
+    return $grappes;
+}
     private function calculerDistance($lat1, $lon1, $lat2, $lon2)
     {
         $earthRadius = 6371;
