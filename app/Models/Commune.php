@@ -18,6 +18,8 @@ class Commune extends Model
         'nom_de_la_commune',
         'code_postal',
         'libelle_d_acheminement',
+        'latitude',
+        'longitude'
     ];
 
     // public function users()
