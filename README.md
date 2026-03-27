@@ -115,7 +115,7 @@ php artisan db:seed --class=MissionMassiveSeeder
 - **Calcul spatial :** Utilisation de la formule de Haversine (distance sphérique)
 
 - **Paramètres :**
-  - Rayon : 15 km
+  - Rayon : 15 km *(configurables)*
   - Tolérance horaire : 2 heures *(configurables)*
 
 - **Optimisation technique :**
