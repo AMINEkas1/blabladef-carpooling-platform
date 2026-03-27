@@ -29,7 +29,7 @@ class RegistrationTest extends TestCase
             'longitude' => '0.68'
         ]);
 
-        DB::table('bases_militaires')->insert([
+        DB::table('base_militaires')->insert([
             'id_base_militaire' => 1,
             'nom_de_la_base' => 'BA 705',
             'ville' => 'TOURS',

@@ -13,8 +13,7 @@ class CreateBaseMilitairesTable extends Migration
      */
     public function up()
     {
-        // Attention au 's' de bases_militaires pour correspondre à tes appels DB::table()
-        Schema::create('bases_militaires', function (Blueprint $table) {
+        Schema::create('base_militaires', function (Blueprint $table) {
             $table->id('id_base_militaire'); // Clé primaire spécifique
             $table->string('nom_de_la_base');
             $table->string('ville')->nullable(); // Ajouté pour correspondre à tes données
@@ -32,6 +31,6 @@ class CreateBaseMilitairesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bases_militaires');
+        Schema::dropIfExists('base_militaires');
     }
 }
