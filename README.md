@@ -69,7 +69,7 @@ php artisan migrate
 Lancement de l'application
 --------------------------
 
-Ouvrir **2 terminaux** :
+Ouvrir 2 terminaux :
 # Terminal 1php artisan serve   `
 
 # Terminal 2npm run dev   `
@@ -79,7 +79,7 @@ Ouvrir **2 terminaux** :
  Données & Benchmarks
 -----------------------
 
-L’application supporte des volumes importants :✔️ Testée avec **+2000 missions**
+L’application supporte des volumes importants :✔️ Testée avec +2000 missions
 
  Importation des données
 --------------------------
@@ -98,33 +98,32 @@ L’application supporte des volumes importants :✔️ Testée avec **+2000 mis
         
 
 ###  Seed massif
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   php artisan db:seed --class=MissionMassiveSeeder   `
+php artisan db:seed --class=MissionMassiveSeeder   `
 
  Algorithme de regroupement
 -----------------------------
 
-*    **Calcul spatial :**Utilisation de la **formule de Haversine** (distance sphérique)
+*    **Calcul spatial :Utilisation de la formule de Haversine (distance sphérique)
     
-*    **Paramètres :**
+*    Paramètres :
     
-    *   Rayon : **15 km**
+    *   Rayon : 15 km
         
-    *   Tolérance horaire : **2 heures**_(configurables)_
+    *   Tolérance horaire : 2 heures_(configurables)_
         
-*    **Optimisation technique :**
+*    Optimisation technique :
     
     *   Utilisation de strtotime() en pré-calcul
         
-    *   Évite la création massive d’objets **Carbon** dans les boucles
+    *   Évite la création massive d’objets Carbon dans les boucles
         
 
-🧪 Tests et Qualité logicielle
+ Tests et Qualité logicielle
 ------------------------------
 
 Lancer tous les tests :
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   php artisan test   `
+  php artisan test   `
 
  Inclut :
 
@@ -135,6 +134,5 @@ Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQL
 *   Tests fonctionnels
     
 
- **CI/CD :**Un pipeline (.github/workflows/laravel.yml) exécute automatiquement les tests à chaque push pour garantir la stabilité du projet.
+ CI/CD :Un pipeline (.github/workflows/laravel.yml) exécute automatiquement les tests à chaque push pour garantir la stabilité du projet.
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML
