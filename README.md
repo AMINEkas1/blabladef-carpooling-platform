@@ -1,52 +1,51 @@
-#  BlaBlaDef - Système de Covoiturage Militaire (BA 705)
+# BlaBlaDef - Système de Covoiturage Militaire (BA 705)
 
 > Application web développée en **Laravel 11** pour faciliter le covoiturage entre militaires de la BA 705, en exploitant automatiquement les ordres de mission.
 
- **Ancien dépôt GitHub :**  
-https://github.com/PetiteCarotte/App_Covoit
+**Ancien dépôt GitHub :**
+[https://github.com/PetiteCarotte/App_Covoit](https://github.com/PetiteCarotte/App_Covoit)
 
- **Projet développé par :**  
-- ABDOU Imane  
-- AITHAMADI Outman  
-- KASSEMI Mohamed Amine  
-- WILD Aljoscha  
-- SAURET Ewenn  
+**Projet développé par :**
+
+- ABDOU Imane
+- AITHAMADI Outman
+- KASSEMI Mohamed Amine
+- WILD Aljoscha
+- SAURET Ewenn
 
 ---
 
-##  Qualité du Projet (Critères d'Audit)
+## Qualité du Projet (Critères d'Audit)
 
--  **Optimisation Algorithmique :**  
+- **Optimisation Algorithmique :**
   Réduction de la complexité vers une approche optimisée en **O(n²)** avec pré-calcul des données.
 
--  **Tests Automatisés :**  
+- **Tests Automatisés :**
   Tests unitaires et fonctionnels avec **PHPUnit** pour garantir la fiabilité.
 
-- **Sécurité :**  
-  - Validation stricte des entrées backend  
-  - Protection contre les injections  
-  - Gestion des contraintes SQLite pour la CI  
+- **Sécurité :**
+  - Validation stricte des entrées backend
+  - Protection contre les injections
+  - Gestion des contraintes SQLite pour la CI
 
--  **CI/CD :**  
+- **CI/CD :**
   Pipeline automatisé avec **GitHub Actions**.
 
--  **Éco-conception :**  
-  Réduction de **90 % de la charge CPU**  
-  (temps de calcul : **33s → 3.5s** pour 2000 missions)
+- **Éco-conception :**
+  Réduction de **90 % de la charge CPU**
+  (temps de calcul : **33s → 3.5s** pour 2 000 missions)
 
 ---
 
-##  Installation
+## Installation
 
-###  Prérequis
+### Prérequis
 
 - PHP 8.2+
 - Composer
 - Node.js + NPM
 
----
-
-###  Étapes d'installation
+### Étapes d'installation
 
 ```bash
 # 1. Cloner le projet
@@ -65,74 +64,80 @@ php artisan key:generate
 
 # 5. Lancer les migrations
 php artisan migrate
+```
 
-Lancement de l'application
---------------------------
+### Lancement de l'application
 
 Ouvrir 2 terminaux :
-# Terminal 1php artisan serve   `
 
-# Terminal 2npm run dev   `
+```bash
+# Terminal 1
+php artisan serve
+```
 
- **Accès local :**[http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+```bash
+# Terminal 2
+npm run dev
+```
 
- Données & Benchmarks
------------------------
+Accès local : [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 
-L’application supporte des volumes importants :✔️ Testée avec +2000 missions
+---
 
- Importation des données
---------------------------
+## Données & Benchmarks
 
-###  Import CSV
+L'application supporte des volumes importants :
 
-*   Via MissionImportController
-    
-*   Nettoyage automatique :
-    
-    *   Formats de dates
-        
-    *   Extraction des codes postaux (Regex)
-        
-    *   Association aux communes
-        
+- ✔️ Testée avec +2 000 missions
 
-###  Seed massif
-php artisan db:seed --class=MissionMassiveSeeder   `
+---
 
- Algorithme de regroupement
------------------------------
+## Importation des données
 
-*    **Calcul spatial :Utilisation de la formule de Haversine (distance sphérique)
-    
-*    Paramètres :
-    
-    *   Rayon : 15 km
-        
-    *   Tolérance horaire : 2 heures_(configurables)_
-        
-*    Optimisation technique :
-    
-    *   Utilisation de strtotime() en pré-calcul
-        
-    *   Évite la création massive d’objets Carbon dans les boucles
-        
+### Import CSV
 
- Tests et Qualité logicielle
-------------------------------
+- Via `MissionImportController`
+- Nettoyage automatique :
+  - Formats de dates
+  - Extraction des codes postaux (Regex)
+  - Association aux communes
+
+### Seed massif
+
+```bash
+php artisan db:seed --class=MissionMassiveSeeder
+```
+
+---
+
+## Algorithme de regroupement
+
+- **Calcul spatial :** Utilisation de la formule de Haversine (distance sphérique)
+
+- **Paramètres :**
+  - Rayon : 15 km
+  - Tolérance horaire : 2 heures *(configurables)*
+
+- **Optimisation technique :**
+  - Utilisation de `strtotime()` en pré-calcul
+  - Évite la création massive d'objets Carbon dans les boucles
+
+---
+
+## Tests et Qualité logicielle
 
 Lancer tous les tests :
 
-  php artisan test   `
+```bash
+php artisan test
+```
 
- Inclut :
+Inclut :
 
-*   Tests de sécurité
-    
-*   Tests métier
-    
-*   Tests fonctionnels
-    
+- Tests de sécurité
+- Tests métier
+- Tests fonctionnels
 
- CI/CD :Un pipeline (.github/workflows/laravel.yml) exécute automatiquement les tests à chaque push pour garantir la stabilité du projet.
+### CI/CD
 
+Un pipeline (`.github/workflows/laravel.yml`) exécute automatiquement les tests à chaque push pour garantir la stabilité du projet.
