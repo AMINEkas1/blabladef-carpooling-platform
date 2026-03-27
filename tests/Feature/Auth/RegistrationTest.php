@@ -19,11 +19,14 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
-        // 1. On force l'insertion directe en base pour contourner les migrations incomplètes ou le $fillable
+        // 1. On force l'insertion directe en base pour valider les clés étrangères
+        // Les colonnes correspondent EXACTEMENT aux nouvelles migrations.
         DB::table('communes')->insert([
             'id' => 1,
             'nom' => 'TOURS',
-            'code_postal' => '37000'
+            'code_postal' => '37000',
+            'latitude' => '47.39',
+            'longitude' => '0.68'
         ]);
 
         DB::table('bases_militaires')->insert([
@@ -33,7 +36,7 @@ class RegistrationTest extends TestCase
             'code_postal' => '37000'
         ]);
 
-        // 2. On poste le formulaire
+        // 2. On poste le formulaire avec tous les champs validés
         $response = $this->post('/register', [
             'name' => 'Dupont',
             'firstname' => 'Jean',
