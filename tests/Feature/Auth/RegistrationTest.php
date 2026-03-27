@@ -4,8 +4,7 @@ namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\Commune;
-use App\Models\BaseMilitaire;
+use Illuminate\Support\Facades\DB;
 
 class RegistrationTest extends TestCase
 {
@@ -20,21 +19,21 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
-        // 1. On crée une fausse commune et une fausse base pour que la validation passe
-        $commune = Commune::create([
+        // 1. On force l'insertion directe en base pour contourner les migrations incomplètes ou le $fillable
+        DB::table('communes')->insert([
+            'id' => 1,
             'nom' => 'TOURS',
-            'code_postal' => '37000',
-            'latitude' => '47.39',
-            'longitude' => '0.68'
+            'code_postal' => '37000'
         ]);
 
-        $base = BaseMilitaire::create([
+        DB::table('bases_militaires')->insert([
+            'id_base_militaire' => 1,
             'nom_de_la_base' => 'BA 705',
             'ville' => 'TOURS',
             'code_postal' => '37000'
         ]);
 
-        // 2. On poste le formulaire avec TOUS les champs requis par ton RegisteredUserController
+        // 2. On poste le formulaire
         $response = $this->post('/register', [
             'name' => 'Dupont',
             'firstname' => 'Jean',
@@ -46,7 +45,7 @@ class RegistrationTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'nom_de_la_base' => 'BA 705',
-            'nom_code_commune' => 'TOURS (37000)', // Format exact attendu par ton substr()
+            'nom_code_commune' => 'TOURS (37000)',
         ]);
 
         $this->assertAuthenticated();
