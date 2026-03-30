@@ -98,6 +98,12 @@
                         </a>
                     </li>
                     <li class="fr-nav__item">
+                        <a class="fr-nav__link" href="{{ route('import.show') }}" target="_self"
+                           {{ request()->routeIs('import.show') || request()->routeIs('import.store') ? 'aria-current=page' : '' }}>
+                            {{ __('Import') }}
+                        </a>
+                    </li>
+                    <li class="fr-nav__item">
                         <a class="fr-nav__link" href="{{ route('messages.index') }}" target="_self"
                            {{ request()->routeIs('messages.index') ? 'aria-current=page' : '' }}>
                             {{ __('Messagerie') }}
