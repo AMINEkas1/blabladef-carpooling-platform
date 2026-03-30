@@ -1,68 +1,57 @@
 <x-guest-layout>
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="fr-mb-2w" :status="session('status')" />
 
-    </header>
-    <h2 class="font-semibold text-xl text-gray-800 leading-tight text-center">
+    <h1 class="fr-h3 fr-text--center">
         {{ __('Connexion') }}
-    </h2>
-    </header>
+    </h1>
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
         <!-- Email Address -->
-        <div>
+        <div class="fr-input-group">
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="form-control mt-1 w-full" type="email" name="email" :value="old('email')" required
+            <x-text-input id="email" type="email" name="email" :value="old('email')" required
                 autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-error :messages="$errors->get('email')" class="fr-mt-1w" />
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
+        <div class="fr-input-group fr-mt-2w">
             <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="form-control mt-1 w-full" type="password" name="password" required
+            <x-text-input id="password" type="password" name="password" required
                 autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-input-error :messages="$errors->get('password')" class="fr-mt-1w" />
         </div>
 
-    
         <!-- Remember Me -->
-        <div class="flex items-center justify-end block mt-4" id="rememberMe">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox"
-                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                    name="remember">
-                <span class="ms-2 text-sm text-gray-600 light:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-           
+        <div class="fr-fieldset__element fr-mt-2w">
+            <div class="fr-checkbox-group">
+                <input type="checkbox" id="remember_me" name="remember">
+                <label class="fr-label" for="remember_me">{{ __('Remember me') }}</label>
+            </div>
+        </div>
 
-            @if (Route::has('password.request'))
-                <a class="fr-link"
-                    href="{{ route('password.request') }}">
+        @if (Route::has('password.request'))
+            <div class="fr-mt-2w">
+                <a class="fr-link" href="{{ route('password.request') }}">
                     {{ __('Mot de passe oublié?') }}
                 </a>
-            @endif
+            </div>
+        @endif
 
+        <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--middle fr-mt-4w">
+            <div class="fr-col-12 fr-col-md-6">
+                <a class="fr-link" href="{{ route('register') }}">
+                    {{ __('Créer un compte') }}
+                </a>
+            </div>
+            <div class="fr-col-12 fr-col-md-6 fr-text--right">
+                <x-primary-button>
+                    {{ __('Se connecter') }}
+                </x-primary-button>
+            </div>
         </div>
-
-        <div class="flex items-center justify-content-between mt-4">
-
-            <a class="fr-link"
-                href="{{ route('register') }}">
-                {{ __('Créer un compte') }}
-            </a>
-
-            <x-primary-button class="ms-3">
-                {{ __('Se connecter') }}
-            </x-primary-button>
-        </div>
-
-
-
-
     </form>
 </x-guest-layout>

@@ -1,66 +1,76 @@
 <!-- Modal Demandes en attente -->
 
-<div class="modal fade" id="demandesModal{{ $trajet->id }}" tabindex="-1" role="dialog"
-    aria-labelledby="demandesModalLabel{{ $trajet->id }}" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="demandesModalLabel{{ $trajet->id }}">
-                    Demandes de réservation
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<dialog class="fr-modal" id="demandesModal{{ $trajet->id }}" role="dialog" aria-labelledby="demandesModalLabel{{ $trajet->id }}">    <div class="fr-container fr-container--fluid fr-container-lg">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-lg-11">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="demandesModal{{ $trajet->id }}" title="Fermer">
+                            Fermer
+                        </button>
+                    </div>
 
-            </div>
-            <div class="modal-body">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Nom</th>
-                            <th>Passagers </th>
-                            <th>Bagages (en L)</th>
-                            <th>Remarque</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($trajet->reservations as $reservation)
-                            @if($reservation->statut === 'En attente')
-                                <tr>
-                                    <td>{{ $reservation->user->name }}
-                                        {{ $reservation->user->firstname }}
-                                    </td>
-                                    <td>{{ $reservation->nbr_places_demande }}</td>
-                                    <td>{{ $reservation->qte_bagages_demandee }}</td>
-                                    <td>{{ $reservation->commentaire }}</td>
-                                    <td>
-                                        <!-- Actions d'acceptation ou de refus -->
-                                        <form
-                                            action="{{ route('reservations.accept', ['id_passager' => $reservation->id_passager, 'id_trajet' => $reservation->id_trajet]) }}"
-                                            method="POST" style="display: inline;">
-                                            @csrf
-                                           
-                                            <button type="submit" class="btn btn-success" data-bs-toggle="modal" data-bs-toggle="tooltip"
-                                                        data-bs-placement="top" title="Accepter le passager"><i class="bi bi-check-circle"></i></button>
-                                        </form>
-                                        <form
-                                            action="{{ route('reservations.refuse', ['id_passager' => $reservation->id_passager, 'id_trajet' => $reservation->id_trajet]) }}"
-                                            method="POST" style="display: inline;">
-                                            @csrf
-                                            <button type="submit" class="btn btn-danger" data-bs-toggle="modal" data-bs-toggle="tooltip"
-                                            data-bs-placement="top" title="Refuser le passager"><i class="bi bi-x-circle"></i></button>
-                                           
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endif
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer
-                </button>
+                    <div class="fr-modal__content">
+                        <h1 class="fr-modal__title" id="demandesModalLabel{{ $trajet->id }}">
+                            Demandes de réservation
+                        </h1>
+
+                        <div class="fr-table fr-table--bordered fr-table--layout-fixed">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nom</th>
+                                        <th scope="col">Passagers</th>
+                                        <th scope="col">Bagages (en L)</th>
+                                        <th scope="col">Remarque</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($trajet->reservations as $reservation)
+                                        @if($reservation->statut === 'En attente')
+                                            <tr>
+                                                <td>{{ $reservation->user->name }}
+                                                    {{ $reservation->user->firstname }}
+                                                </td>
+                                                <td>{{ $reservation->nbr_places_demande }}</td>
+                                                <td>{{ $reservation->qte_bagages_demandee }}</td>
+                                                <td>{{ $reservation->commentaire }}</td>
+                                                <td>
+                                                    <!-- Actions d'acceptation ou de refus -->
+                                                    <form method="POST">
+                                                        @csrf
+                                                        <div class="fr-btns-group fr-btns-group--inline fr-btns-group--sm">
+                                                            <button type="submit"
+                                                                class="fr-btn fr-btn--icon-left fr-icon-checkbox-circle-line"
+                                                                formaction="{{ route('reservations.accept', ['id_passager' => $reservation->id_passager, 'id_trajet' => $reservation->id_trajet]) }}"
+                                                                title="Accepter le passager">
+                                                                Accepter
+                                                            </button>
+                                                            <button type="submit"
+                                                                class="fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-close-circle-line"
+                                                                formaction="{{ route('reservations.refuse', ['id_passager' => $reservation->id_passager, 'id_trajet' => $reservation->id_trajet]) }}"
+                                                                title="Refuser le passager">
+                                                                Refuser
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        @endif
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="fr-btns-group fr-btns-group--right fr-mt-2w">
+                            <button type="button" class="fr-btn fr-btn--secondary" aria-controls="demandesModal{{ $trajet->id }}">
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</dialog>

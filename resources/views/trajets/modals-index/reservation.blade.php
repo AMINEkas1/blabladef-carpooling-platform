@@ -1,54 +1,65 @@
 <!-- Modal Reservation -->
 
-<div style="text-align: left;" class="modal fade" id="reservationModal{{ $trajet->id }}" tabindex="-1" role="dialog"
-    aria-labelledby="reservationModalLabel{{ $trajet->id }}" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="reservationModalLabel{{ $trajet->id }}">
-                    Réserver ce trajet
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<dialog class="fr-modal" id="reservationModal{{ $trajet->id }}" role="dialog" aria-labelledby="reservationModalLabel{{ $trajet->id }}">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="reservationModal{{ $trajet->id }}" title="Fermer">
+                            Fermer
+                        </button>
+                    </div>
+
+                    <div class="fr-modal__content">
+                        <h1 class="fr-modal__title" id="reservationModalLabel{{ $trajet->id }}">
+                            Réserver ce trajet
+                        </h1>
+
+                        <form action="{{ route('reservations.store') }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="trajet_id" value="{{ $trajet->id }}">
+
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="nbr_places_demande{{ $trajet->id }}">Pour
+                                    combien de passagers souhaitez-vous réserver ?</label>
+                                <input type="number" class="fr-input" id="nbr_places_demande{{ $trajet->id }}"
+                                    name="nbr_places_demande" min="1" max="{{$trajet->places_restantes}}" required>
+                                <!-- Afficher le nbr de places encore dispo -->
+                                <p class="fr-hint-text">
+                                    Nombre de places restantes : {{ $trajet->places_restantes }}
+                                </p>
+                            </div>
+
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="qte_bagages_demandee{{ $trajet->id }}">Quelle
+                                    quantité de bagages (en L) souhaitez-vous emporter
+                                    ?</label>
+                                <input type="number" class="fr-input" id="qte_bagages_demandee{{ $trajet->id }}"
+                                    name="qte_bagages_demandee" min="0" max="{{$trajet->bagages_restantes}}" required>
+                                <!-- Afficher la quantité de bagages restante -->
+                                <p class="fr-hint-text">
+                                    Quantité de bagages restantes :
+                                    {{ $trajet->bagages_restantes }} L
+                                </p>
+                            </div>
+
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="commentaire{{ $trajet->id }}">Ajouter un
+                                    commentaire :
+                                </label>
+                                <textarea class="fr-input" id="commentaire{{ $trajet->id }}" name="commentaire"
+                                    rows="1"></textarea>
+                            </div>
+
+                            <div class="fr-btns-group fr-btns-group--right fr-mt-3w">
+                                <button type="button" class="fr-btn fr-btn--secondary" aria-controls="reservationModal{{ $trajet->id }}">Annuler</button>
+                                <button type="submit" class="fr-btn">Réserver</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
-            <form action="{{ route('reservations.store') }}" method="POST">
-                @csrf
-                <input type="hidden" name="trajet_id" value="{{ $trajet->id }}">
-                <div class="modal-body">
-                    <div class="form-group mt-2">
-                        <label for="nbr_places_demande{{ $trajet->id }}">Pour
-                            combien de passagers souhaitez-vous réserver ?</label>
-                        <input type="number" class="form-control" id="nbr_places_demande{{ $trajet->id }}"
-                            name="nbr_places_demande" min="1" max="{{$trajet->places_restantes}}" required>
-                    </div>
-                    <!-- Afficher le nbr de places encore dispo -->
-                    <small class="form-text text-muted">
-                        Nombre de places restantes : {{ $trajet->places_restantes }}
-                    </small>
-                    <div class="form-group mt-4">
-                        <label for="qte_bagages_demandee{{ $trajet->id }}">Quelle
-                            quantité de bagages (en L) souhaitez-vous emporter
-                            ?</label>
-                        <input type="number" class="form-control" id="qte_bagages_demandee{{ $trajet->id }}"
-                            name="qte_bagages_demandee" min="0" max="{{$trajet->bagages_restantes}}" required>
-                    </div>
-                    <!-- Afficher la quantité de bagages restante -->
-                    <small class="form-text mt-4">
-                        Quantité de bagages restantes :
-                        {{ $trajet->bagages_restantes }} L
-                    </small>
-                    <div class="form-group mt-4">
-                        <label for="commentaire{{ $trajet->id }}">Ajouter un
-                            commentaire :
-                        </label>
-                        <textarea class="form-control" id="commentaire{{ $trajet->id }}" name="commentaire"
-                            rows="1"></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-success">Réserver</button>
-                </div>
-            </form>
         </div>
     </div>
-</div>
+</dialog>

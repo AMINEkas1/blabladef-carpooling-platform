@@ -17,7 +17,7 @@
     <title>Blabladef</title>
 
     <!-- Script anti-flash mode sombre -->
-    <script type="module">
+    <script>
       const e="system",t="dark",c="dark",o="data-fr-theme",a="data-fr-scheme",r=`:root[${o}], :root[${a}]`,m=()=>{document.documentElement.setAttribute(o,c),document.documentElement.style.colorScheme="dark"},n=()=>{window.matchMedia("(prefers-color-scheme: dark)").matches&&m()};(()=>{if(document.documentElement.matches(r)){const c=(()=>{try{return"localStorage"in window&&null!==window.localStorage}catch(e){return!1}})()?localStorage.getItem("scheme"):"",o=document.documentElement.getAttribute(a);switch(!0){case c===t:m();break;case c===e:n();break;case o===t:m();break;case o===e:n()}}})();
     </script>
 
@@ -26,34 +26,44 @@
 
 </head>
 
-<body>
+<body style="background-color: var(--background-default-grey);">
 
-    <div style="min-height: 100vh; background-color: var(--background-default-grey);">
-        @include('layouts.navigation')
-
-        <!-- Page Heading -->
-        @isset($header)
-            <header style="background-color: var(--background-default-grey); box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);">
-                <div class="fr-container" style="padding: 1.5rem 1rem;">
-                    {{ $header }}
-                </div>
-            </header>
-        @endisset
-
-        @include('layouts.alertes')
-
-        <!-- Page Content -->
-        <main>
-            {{ $slot }}
-        </main>
-
-        <!-- Scripts -->
-        @stack('scripts')
-
-        <!-- Modale de sélection du thème -->
-        <x-theme-modal />
-
+    <div class="fr-skiplinks">
+        <nav role="navigation" aria-label="Accès rapide">
+            <ul class="fr-skiplinks__list">
+                <li>
+                    <a class="fr-link" href="#content">Contenu</a>
+                </li>
+                <li>
+                    <a class="fr-link" href="#navigation">Menu</a>
+                </li>
+            </ul>
+        </nav>
     </div>
+
+    @include('layouts.navigation')
+
+    <!-- Page Heading -->
+    @isset($header)
+        <div style="background-color: var(--background-default-grey);">
+            <div class="fr-container fr-py-3w">
+                {{ $header }}
+            </div>
+        </div>
+    @endisset
+
+    @include('layouts.alertes')
+
+    <!-- Page Content -->
+    <main id="content">
+        {{ $slot }}
+    </main>
+
+    <!-- Scripts -->
+    @stack('scripts')
+
+    <!-- Modale de sélection du thème -->
+    <x-theme-modal />
 
 </body>
 
