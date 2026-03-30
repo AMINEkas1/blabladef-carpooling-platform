@@ -15,7 +15,7 @@ class CreateCommunesTable extends Migration
     {
         Schema::create('communes', function (Blueprint $table) {
             $table->id(); // Clé primaire auto-incrémentée (attendue par Laravel)
-            $table->string('code_commune_insee')->nullable();
+            $table->string('code_commune_insee')->unique()->nullable();
             $table->string('nom'); // Renommé pour correspondre à ton contrôleur d'inscription
             $table->string('code_postal');
             $table->string('libelle_d_acheminement')->nullable();
