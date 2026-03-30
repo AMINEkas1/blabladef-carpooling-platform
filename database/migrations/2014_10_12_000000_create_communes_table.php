@@ -14,14 +14,20 @@ class CreateCommunesTable extends Migration
     public function up()
     {
         Schema::create('communes', function (Blueprint $table) {
-            $table->string('code_commune_insee')->primary(); // Définir la clé primaire
-            $table->string('nom_de_la_commune');
+            $table->id(); // Clé primaire auto-incrémentée (attendue par Laravel)
+            $table->string('code_commune_insee')->nullable();
+            $table->string('nom'); // Renommé pour correspondre à ton contrôleur d'inscription
             $table->string('code_postal');
-            $table->string('libelle_d_acheminement');
+            $table->string('libelle_d_acheminement')->nullable();
+
+            // Colonnes vitales pour l'algorithme de regroupement (coordonnées GPS)
+            $table->string('latitude')->nullable();
+            $table->string('longitude')->nullable();
+
             $table->timestamps();
 
-            // Ajout des index sur les colonnes 'nom_de_la_commune' et 'code_postal'
-            $table->index('nom_de_la_commune');
+            // Ajout des index pour accélérer les recherches lors de l'inscription
+            $table->index('nom');
             $table->index('code_postal');
         });
     }

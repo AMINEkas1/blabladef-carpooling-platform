@@ -14,10 +14,11 @@ class CreateBaseMilitairesTable extends Migration
     public function up()
     {
         Schema::create('base_militaires', function (Blueprint $table) {
-            $table->id('id_base_militaire'); // Définir la clé primaire
+            $table->id('id_base_militaire'); // Clé primaire spécifique
             $table->string('nom_de_la_base');
-            $table->string('nom_de_la_commune');
-            $table->string('acronyme');
+            $table->string('ville')->nullable(); // Ajouté pour correspondre à tes données
+            $table->string('nom_de_la_commune')->nullable();
+            $table->string('acronyme')->nullable();
             $table->string('code_postal');
             $table->timestamps();
         });
