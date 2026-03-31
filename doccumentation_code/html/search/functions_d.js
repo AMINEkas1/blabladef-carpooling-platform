@@ -1,0 +1,10 @@
+var searchData=
+[
+  ['rapports_0',['rapports',['../class_app_1_1_models_1_1_user.html#ab975f552a02816bea61584992e71d111',1,'App::Models::User']]],
+  ['refuse_1',['refuse',['../class_app_1_1_http_1_1_controllers_1_1_trajet_controller.html#a072f43c7325ea2eade0fc3490b4ea7be',1,'App::Http::Controllers::TrajetController']]],
+  ['register_2',['register',['../class_app_1_1_providers_1_1_app_service_provider.html#acc294a6cc8e69743746820e3d15e3f78',1,'App::Providers::AppServiceProvider']]],
+  ['remove_3',['remove',['../class_app_1_1_http_1_1_controllers_1_1_trajet_controller.html#ad3bfd8e2c4cc263fb89f20dcf8a2a8da',1,'App::Http::Controllers::TrajetController']]],
+  ['render_4',['render',['../class_app_1_1_view_1_1_components_1_1_app_layout.html#afde88292c44dc59faf017738dae6dffb',1,'App\\View\\Components\\AppLayout\\render()'],['../class_app_1_1_view_1_1_components_1_1_guest_layout.html#afde88292c44dc59faf017738dae6dffb',1,'App\\View\\Components\\GuestLayout\\render()']]],
+  ['reservations_5',['reservations',['../class_app_1_1_models_1_1_trajet.html#acd46bb5db7c65f6df55165c85e9979c5',1,'App\\Models\\Trajet\\reservations()'],['../class_app_1_1_models_1_1_user.html#acd46bb5db7c65f6df55165c85e9979c5',1,'App\\Models\\User\\reservations()']]],
+  ['rules_6',['rules',['../class_app_1_1_http_1_1_requests_1_1_auth_1_1_login_request.html#a17dba92d96b9dd48c62f3ede3eef94d4',1,'App\\Http\\Requests\\Auth\\LoginRequest\\rules()'],['../class_app_1_1_http_1_1_requests_1_1_profile_update_request.html#a17dba92d96b9dd48c62f3ede3eef94d4',1,'App\\Http\\Requests\\ProfileUpdateRequest\\rules()'],['../class_app_1_1_http_1_1_requests_1_1_trajet_request.html#a17dba92d96b9dd48c62f3ede3eef94d4',1,'App\\Http\\Requests\\TrajetRequest\\rules()'],['../class_app_1_1_http_1_1_requests_1_1_trajet_update_request.html#a17dba92d96b9dd48c62f3ede3eef94d4',1,'App\\Http\\Requests\\TrajetUpdateRequest\\rules()'],['../class_app_1_1_http_1_1_requests_1_1_user_request.html#a17dba92d96b9dd48c62f3ede3eef94d4',1,'App\\Http\\Requests\\UserRequest\\rules()']]]
+];
