@@ -42,98 +42,108 @@ class MissionImportController extends Controller
      */
     public function store(Request $request)
     {
-        // Augmentation du temps limite pour les fichiers volumineux (+2000 lignes)
-        set_time_limit(300);
+    set_time_limit(300);
 
-        $request->validate(['file' => 'required|mimes:csv,txt']);
+    $request->validate(['file' => 'required|mimes:csv,txt']);
 
-        $file = $request->file('file');
-        $path = $file->getRealPath();
+    $file = $request->file('file');
+    $path = $file->getRealPath();
 
-        if (($handle = fopen($path, "r")) !== FALSE) {
+    if (($handle = fopen($path, "r")) !== FALSE) {
 
-            // --- DÉTECTION DU SÉPARATEUR ---
-            $separator = ",";
-            $raw_headers = fgetcsv($handle, 1000, ",");
-            if (count($raw_headers) <= 1) {
-                rewind($handle);
-                $raw_headers = fgetcsv($handle, 1000, ";");
-                $separator = ";";
-            }
-
-            $count = 0;
-
-            // Utilisation d'une transaction pour garantir l'intégrité des données
-            DB::beginTransaction();
-
-            try {
-                while (($data = fgetcsv($handle, 1000, $separator)) !== FALSE) {
-                    // Skip si les colonnes essentielles sont absentes (Destination et Numéro)
-                    if (!isset($data[7]) || !isset($data[1])) continue;
-
-                    $numero = trim($data[1]);
-
-                    // Nettoyage : Ignorer les lignes d'en-tête résiduelles ou vides
-                    if (empty($numero) || str_contains(strtolower(mb_convert_encoding($numero, 'UTF-8', 'ISO-8859-1')), 'n')) continue;
-
-                    // Conversion de l'encodage pour supporter les accents issus des exports Excel Windows
-                    $label = isset($data[2]) ? mb_convert_encoding(trim($data[2]), 'UTF-8', 'ISO-8859-1') : null;
-                    $destination = isset($data[7]) ? mb_convert_encoding(trim($data[7]), 'UTF-8', 'ISO-8859-1') : null;
-
-                    // --- NORMALISATION DES DATES ---
-                    // Transformation du format français (DD/MM/YYYY) en format SQL (YYYY-MM-DD)
-                    $dateAllerBrute = trim($data[4] ?? '');
-                    $dateAllerBrute = str_replace('/', '-', $dateAllerBrute);
-                    $dateAller = !empty($dateAllerBrute) ? date('Y-m-d H:i:s', strtotime($dateAllerBrute)) : null;
-
-                    $dateRetourBrute = trim($data[5] ?? '');
-                    $dateRetourBrute = str_replace('/', '-', $dateRetourBrute);
-                    $dateRetour = !empty($dateRetourBrute) ? date('Y-m-d H:i:s', strtotime($dateRetourBrute)) : null;
-
-                    $places = (int) ($data[8] ?? 0);
-
-                    // --- EXTRACTION DU CODE POSTAL VIA REGEX ---
-                    $codePostal = null;
-                    $communeId = null;
-
-                    // Recherche d'une séquence de 5 chiffres (format code postal FR) dans le libellé destination
-                    if (preg_match('/\b(?:0[1-9]|[1-8]\d|9[0-8])\d{3}\b/', $destination, $matches)) {
-                        $codePostal = $matches[0];
-                        $commune = Commune::where('code_postal', $codePostal)->first();
-                        if ($commune) {
-                            $communeId = $commune->id;
-                        }
-                    }
-
-                    // --- PERSISTENCE ---
-                    // Synchronisation par numéro de mission unique
-                    Mission::updateOrCreate(
-                        ['numero_mission' => $numero],
-                        [
-                            'label_mission'       => $label,
-                            'date_aller'          => $dateAller,
-                            'date_retour'         => $dateRetour,
-                            'destination_brute'   => $destination,
-                            'places_libres'       => $places,
-                            'code_postal_extrait' => $codePostal,
-                            'commune_id'          => $communeId
-                        ]
-                    );
-                    $count++;
-                }
-
-                DB::commit();
-                fclose($handle);
-                return back()->with('success', "$count missions importées et corrigées avec succès !");
-
-            } catch (\Exception $e) {
-                DB::rollBack();
-                fclose($handle);
-                Log::error("Erreur lors de l'import CSV : " . $e->getMessage());
-                return back()->withErrors(['file' => "Erreur lors du traitement des données : " . $e->getMessage()]);
-            }
+        // Détection séparateur
+        $separator = ",";
+        $raw_headers = fgetcsv($handle, 1000, ",");
+        if (count($raw_headers) <= 1) {
+            rewind($handle);
+            $raw_headers = fgetcsv($handle, 1000, ";");
+            $separator = ";";
         }
 
-        return back()->withErrors(['file' => "Erreur de lecture du fichier."]);
+        $count = 0;
+        $resultats = [];
+
+        DB::beginTransaction();
+
+        try {
+            while (($data = fgetcsv($handle, 1000, $separator)) !== FALSE) {
+
+                if (!isset($data[7]) || !isset($data[1])) continue;
+
+                $numero = trim($data[1]);
+
+                if (empty($numero) || str_contains(strtolower(mb_convert_encoding($numero, 'UTF-8', 'ISO-8859-1')), 'n')) continue;
+
+                $label = isset($data[2]) ? mb_convert_encoding(trim($data[2]), 'UTF-8', 'ISO-8859-1') : null;
+                $destination = isset($data[7]) ? mb_convert_encoding(trim($data[7]), 'UTF-8', 'ISO-8859-1') : null;
+
+                // Dates
+                $dateAllerBrute = str_replace('/', '-', trim($data[4] ?? ''));
+                $dateAller = !empty($dateAllerBrute) ? date('Y-m-d H:i:s', strtotime($dateAllerBrute)) : null;
+
+                $dateRetourBrute = str_replace('/', '-', trim($data[5] ?? ''));
+                $dateRetour = !empty($dateRetourBrute) ? date('Y-m-d H:i:s', strtotime($dateRetourBrute)) : null;
+
+                $places = (int) ($data[8] ?? 0);
+
+                // Code postal
+                $codePostal = null;
+                $communeId = null;
+
+                if (preg_match('/\b(?:0[1-9]|[1-8]\d|9[0-8])\d{3}\b/', $destination, $matches)) {
+                    $codePostal = $matches[0];
+                    $commune = Commune::where('code_postal', $codePostal)->first();
+                    $communeId = $commune?->id;
+                }
+
+                // Insert / Update
+                Mission::updateOrCreate(
+                    ['numero_mission' => $numero],
+                    [
+                        'label_mission'       => $label,
+                        'date_aller'          => $dateAller,
+                        'date_retour'         => $dateRetour,
+                        'destination_brute'   => $destination,
+                        'places_libres'       => $places,
+                        'code_postal_extrait' => $codePostal,
+                        'commune_id'          => $communeId
+                    ]
+                );
+
+                // Stockage résultat
+                $resultats[] = [
+                    'numero' => $numero,
+                    'destination' => $destination,
+                    'date_aller' => $dateAller,
+                    'statut' => 'Importée'
+                ];
+
+                $count++;
+            }
+
+            DB::commit();
+            fclose($handle);
+
+            // limiter affichage
+            $resultats = array_slice($resultats, 0, 100);
+
+            return view('missions.resultats', [
+                'resultats' => $resultats,
+                'total' => $count
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            fclose($handle);
+
+            Log::error("Erreur import : " . $e->getMessage());
+
+            return back()->withErrors([
+                'file' => "Erreur lors du traitement : " . $e->getMessage()
+            ]);
+        }
+    }
+
+    return back()->withErrors(['file' => "Erreur lecture fichier"]);
     }
 }
