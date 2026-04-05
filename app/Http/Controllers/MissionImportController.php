@@ -51,7 +51,6 @@ class MissionImportController extends Controller
 
     if (($handle = fopen($path, "r")) !== FALSE) {
 
-        // Détection séparateur
         $separator = ",";
         $raw_headers = fgetcsv($handle, 1000, ",");
         if (count($raw_headers) <= 1) {
@@ -77,7 +76,6 @@ class MissionImportController extends Controller
                 $label = isset($data[2]) ? mb_convert_encoding(trim($data[2]), 'UTF-8', 'ISO-8859-1') : null;
                 $destination = isset($data[7]) ? mb_convert_encoding(trim($data[7]), 'UTF-8', 'ISO-8859-1') : null;
 
-                // Dates
                 $dateAllerBrute = str_replace('/', '-', trim($data[4] ?? ''));
                 $dateAller = !empty($dateAllerBrute) ? date('Y-m-d H:i:s', strtotime($dateAllerBrute)) : null;
 
@@ -86,7 +84,6 @@ class MissionImportController extends Controller
 
                 $places = (int) ($data[8] ?? 0);
 
-                // Code postal
                 $codePostal = null;
                 $communeId = null;
 
@@ -96,7 +93,6 @@ class MissionImportController extends Controller
                     $communeId = $commune?->id;
                 }
 
-                // Insert / Update
                 Mission::updateOrCreate(
                     ['numero_mission' => $numero],
                     [
@@ -110,12 +106,11 @@ class MissionImportController extends Controller
                     ]
                 );
 
-                // Stockage résultat
-                $resultats[] = [
-                    'numero' => $numero,
-                    'destination' => $destination,
-                    'date_aller' => $dateAller,
-                    'statut' => 'Importée'
+            $resultats[] = [
+                'numero' => $numero,
+                'destination' => $destination,
+                'date_aller' => $dateAller,
+                'date_retour' => $dateRetour
                 ];
 
                 $count++;
@@ -124,7 +119,6 @@ class MissionImportController extends Controller
             DB::commit();
             fclose($handle);
 
-            // limiter affichage
             $resultats = array_slice($resultats, 0, 100);
 
             return view('missions.resultats', [
