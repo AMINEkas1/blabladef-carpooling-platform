@@ -36,7 +36,7 @@
                     <div>
                         <p><strong>Mission n°{{ $res['numero'] }}</strong></p>
 
-                        <p>📍 {{ $res['destination'] }}</p>
+                        <p>Destination : {{ $res['destination'] }}</p>
 
                         <p>
                             Aller :
