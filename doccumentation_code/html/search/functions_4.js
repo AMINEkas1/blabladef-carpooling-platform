@@ -1,0 +1,5 @@
+var searchData=
+[
+  ['delete_0',['delete',['../class_app_1_1_http_1_1_controllers_1_1_trajet_controller.html#ae67acac50bc1e1628dbe5bbffad41312',1,'App::Http::Controllers::TrajetController']]],
+  ['destroy_1',['destroy',['../class_app_1_1_http_1_1_controllers_1_1_auth_1_1_authenticated_session_controller.html#acf421ebc9a80cdacabf896fc936a8c25',1,'App\\Http\\Controllers\\Auth\\AuthenticatedSessionController\\destroy()'],['../class_app_1_1_http_1_1_controllers_1_1_message_controller.html#ac0057759422d7135938408c888d49b40',1,'App\\Http\\Controllers\\MessageController\\destroy()'],['../class_app_1_1_http_1_1_controllers_1_1_profile_controller.html#acf421ebc9a80cdacabf896fc936a8c25',1,'App\\Http\\Controllers\\ProfileController\\destroy()'],['../class_app_1_1_http_1_1_controllers_1_1_trajet_controller.html#ac31fdffc10bcf97f1a36ffe9c570ed44',1,'App\\Http\\Controllers\\TrajetController\\destroy()'],['../class_app_1_1_http_1_1_controllers_1_1_user_controller.html#a1ce9d7e767a3f3cf14e126dce7773ddb',1,'App\\Http\\Controllers\\UserController\\destroy()']]]
+];

@@ -1,0 +1,91 @@
+\doxysection{Commune Class Reference}
+\hypertarget{class_app_1_1_models_1_1_commune}{}\label{class_app_1_1_models_1_1_commune}\index{Commune@{Commune}}
+Inheritance diagram for Commune:\+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_app_1_1_models_1_1_commune}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_app_1_1_models_1_1_commune_a2fc1bb12181a5db1fd9578b1687cff6c}{missions}} ()
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Data Fields}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_app_1_1_models_1_1_commune_a047543d62f9176fcf61a9178b42f92b0}{\$incrementing}} = false
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_app_1_1_models_1_1_commune_a927b0256b942a3ee89485f2649af7981}{\$primary\+Key}} = \textquotesingle{}code\+\_\+commune\+\_\+insee\textquotesingle{}
+\item 
+\doxymbox{\hyperlink{class_app_1_1_models_1_1_commune_af5a55c93bba35e92a46bd2aeef2f04e6}{\$key\+Type}} = \textquotesingle{}string\textquotesingle{}
+\item 
+\doxymbox{\hyperlink{class_app_1_1_models_1_1_commune_a6a90e74ccdf5efd70d51d10c906f8e32}{\$fillable}}
+\end{DoxyCompactItemize}
+
+
+\label{doc-func-members}
+\Hypertarget{class_app_1_1_models_1_1_commune_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_app_1_1_models_1_1_commune_a2fc1bb12181a5db1fd9578b1687cff6c}\index{Commune@{Commune}!missions@{missions}}
+\index{missions@{missions}!Commune@{Commune}}
+\doxysubsubsection{\texorpdfstring{missions()}{missions()}}
+{\footnotesize\ttfamily \label{class_app_1_1_models_1_1_commune_a2fc1bb12181a5db1fd9578b1687cff6c} 
+missions (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Obtient les missions associées à cette commune.
+
+Relation de type "{}\+One-\/to-\/\+Many"{}. Une commune peut être la destination de plusieurs ordres de mission.
+
+\begin{DoxyReturn}{Returns}
+\textbackslash{}\+Illuminate\textbackslash{}\+Database\textbackslash{}\+Eloquent\textbackslash{}\+Relations\textbackslash{}\+Has\+Many 
+\end{DoxyReturn}
+
+
+\label{doc-variable-members}
+\Hypertarget{class_app_1_1_models_1_1_commune_doc-variable-members}
+\doxysubsection{Field Documentation}
+\Hypertarget{class_app_1_1_models_1_1_commune_a6a90e74ccdf5efd70d51d10c906f8e32}\index{Commune@{Commune}!\$fillable@{\$fillable}}
+\index{\$fillable@{\$fillable}!Commune@{Commune}}
+\doxysubsubsection{\texorpdfstring{\$fillable}{\$fillable}}
+{\footnotesize\ttfamily \label{class_app_1_1_models_1_1_commune_a6a90e74ccdf5efd70d51d10c906f8e32} 
+\$fillable\hspace{0.3cm}{\ttfamily [protected]}}
+
+{\bfseries Initial value:\+}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ [}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{'code\_commune\_insee'},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{'nom\_de\_la\_commune'},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{'code\_postal'},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{'libelle\_d\_acheminement'},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{'latitude'},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{'longitude'}}
+\DoxyCodeLine{]}
+
+\end{DoxyCode}
+\Hypertarget{class_app_1_1_models_1_1_commune_a047543d62f9176fcf61a9178b42f92b0}\index{Commune@{Commune}!\$incrementing@{\$incrementing}}
+\index{\$incrementing@{\$incrementing}!Commune@{Commune}}
+\doxysubsubsection{\texorpdfstring{\$incrementing}{\$incrementing}}
+{\footnotesize\ttfamily \label{class_app_1_1_models_1_1_commune_a047543d62f9176fcf61a9178b42f92b0} 
+\$incrementing = false}
+
+\Hypertarget{class_app_1_1_models_1_1_commune_af5a55c93bba35e92a46bd2aeef2f04e6}\index{Commune@{Commune}!\$keyType@{\$keyType}}
+\index{\$keyType@{\$keyType}!Commune@{Commune}}
+\doxysubsubsection{\texorpdfstring{\$keyType}{\$keyType}}
+{\footnotesize\ttfamily \label{class_app_1_1_models_1_1_commune_af5a55c93bba35e92a46bd2aeef2f04e6} 
+\$key\+Type = \textquotesingle{}string\textquotesingle{}\hspace{0.3cm}{\ttfamily [protected]}}
+
+\Hypertarget{class_app_1_1_models_1_1_commune_a927b0256b942a3ee89485f2649af7981}\index{Commune@{Commune}!\$primaryKey@{\$primaryKey}}
+\index{\$primaryKey@{\$primaryKey}!Commune@{Commune}}
+\doxysubsubsection{\texorpdfstring{\$primaryKey}{\$primaryKey}}
+{\footnotesize\ttfamily \label{class_app_1_1_models_1_1_commune_a927b0256b942a3ee89485f2649af7981} 
+\$primary\+Key = \textquotesingle{}code\+\_\+commune\+\_\+insee\textquotesingle{}\hspace{0.3cm}{\ttfamily [protected]}}
+
+Configuration de la clé primaire personnalisée. Le code INSEE est utilisé comme identifiant unique à la place de l\textquotesingle{}ID auto-\/incrémenté. 
+
+The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+\item 
+app/\+\+Models/\+\doxymbox{\hyperlink{_commune_8php}{Commune.\+php}}\end{DoxyCompactItemize}

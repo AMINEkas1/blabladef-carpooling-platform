@@ -24,7 +24,7 @@ class CreateUsersTable extends Migration
             $table->string('numero_de_telephone')->nullable();
             $table->string('password');
             $table->string('id_commune')->nullable();  // Ajout de cette ligne pour définir la colonne
-            $table->foreign('id_commune')->references('code_commune_insee')->on('communes')->onDelete('restrict')->nullable();
+            $table->foreign('id_commune')->references('code_commune_insee')->on('communes')->onDelete('restrict');
             $table->unsignedBigInteger('id_base_militaire')->nullable();  // Ajout de cette ligne pour définir la colonne
             $table->foreign('id_base_militaire')->references('id_base_militaire')->on('base_militaires')->onDelete('restrict')->nullable();
             $table->timestamp('email_verified_at')->nullable();

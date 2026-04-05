@@ -84,6 +84,12 @@
                            {{ request()->routeIs('dashboard') || request()->routeIs('dashboard.search') ? 'aria-current=page' : '' }}>
                             {{ __('Recherche') }}
                         </a>
+                        <li class="fr-nav__item">
+                             <a class="fr-nav__link" href="{{ route('missions.import') }}" target="_self"
+                            {{ request()->routeIs('import.*') ? 'aria-current=page' : '' }}>
+                             {{ __('Importer') }}
+                         </a>
+                        </li>
                     </li>
                     <li class="fr-nav__item">
                         <a class="fr-nav__link" href="{{ route('trajets.create') }}" target="_self"

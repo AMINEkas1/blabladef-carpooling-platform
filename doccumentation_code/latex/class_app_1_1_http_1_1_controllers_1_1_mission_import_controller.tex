@@ -1,0 +1,66 @@
+\doxysection{Mission\+Import\+Controller Class Reference}
+\hypertarget{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller}{}\label{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller}\index{MissionImportController@{MissionImportController}}
+Inheritance diagram for Mission\+Import\+Controller:\+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\doxymbox{\hyperlink{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_a2b8e3779f5bd8c38f70307574859bd36}{show}} ()
+\item 
+\doxymbox{\hyperlink{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_a9ef485163104597c12185b53cdacf638}{store}} (Request \$request)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Class Mission\+Import\+Controller
+
+Gère l\textquotesingle{}importation massive des ordres de mission à partir de fichiers CSV. Inclut des processus de nettoyage de données, d\textquotesingle{}extraction de codes postaux par expressions régulières et de géolocalisation indirecte via la table Communes. 
+
+\label{doc-func-members}
+\Hypertarget{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_a2b8e3779f5bd8c38f70307574859bd36}\index{MissionImportController@{MissionImportController}!show@{show}}
+\index{show@{show}!MissionImportController@{MissionImportController}}
+\doxysubsubsection{\texorpdfstring{show()}{show()}}
+{\footnotesize\ttfamily \label{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_a2b8e3779f5bd8c38f70307574859bd36} 
+show (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+Affiche l\textquotesingle{}interface utilisateur pour l\textquotesingle{}importation de fichiers.
+
+\begin{DoxyReturn}{Returns}
+\textbackslash{}\+Illuminate\textbackslash{}\+View\textbackslash{}\+View 
+\end{DoxyReturn}
+\Hypertarget{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_a9ef485163104597c12185b53cdacf638}\index{MissionImportController@{MissionImportController}!store@{store}}
+\index{store@{store}!MissionImportController@{MissionImportController}}
+\doxysubsubsection{\texorpdfstring{store()}{store()}}
+{\footnotesize\ttfamily \label{class_app_1_1_http_1_1_controllers_1_1_mission_import_controller_a9ef485163104597c12185b53cdacf638} 
+store (\begin{DoxyParamCaption}\item[{Request}]{\$request}{}\end{DoxyParamCaption})}
+
+Traite le fichier CSV téléchargé et synchronise les données avec la base de données.
+
+Processus :\+
+\begin{DoxyEnumerate}
+\item Détection automatique du séparateur (virgule ou point-\/virgule).
+\item Conversion de l\textquotesingle{}encodage ISO-\/8859-\/1 vers UTF-\/8 pour la compatibilité Excel.
+\item Normalisation des formats de date (remplacement de /\+ par -\/).
+\item Extraction du code postal via Regex et association à la table communes.
+\item Utilisation de update\+Or\+Create pour éviter les doublons basés sur le numéro de mission.
+\end{DoxyEnumerate}
+
+
+\begin{DoxyParams}[1]{Parameters}
+\textbackslash{}\+Illuminate\textbackslash{}\+Http\textbackslash{}\+Request & {\em \$request} & \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+\textbackslash{}\+Illuminate\textbackslash{}\+Http\textbackslash{}\+Redirect\+Response 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file:\+\begin{DoxyCompactItemize}
+\item 
+app/\+\+Http/\+\+Controllers/\+\doxymbox{\hyperlink{_mission_import_controller_8php}{Mission\+Import\+Controller.\+php}}\end{DoxyCompactItemize}
