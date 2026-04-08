@@ -44,7 +44,7 @@ class MissionImportController extends Controller
     {
     set_time_limit(300);
 
-    $request->validate(['file' => 'required|mimes:csv,txt']);
+    $request->validate(['file' => 'required|mimes:xlsx,xls,csv,txt']);
 
     $file = $request->file('file');
     $path = $file->getRealPath();
