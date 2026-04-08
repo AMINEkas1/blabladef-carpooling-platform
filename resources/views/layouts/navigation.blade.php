@@ -85,10 +85,10 @@
                             {{ __('Recherche') }}
                         </a>
                         <li class="fr-nav__item">
-                             <a class="fr-nav__link" href="{{ route('missions.import') }}" target="_self"
-                            {{ request()->routeIs('import.*') ? 'aria-current=page' : '' }}>
-                             {{ __('Importer') }}
-                         </a>
+                            <a class="fr-nav__link" href="{{ route('import.show') }}" target="_self"
+                            {{ request()->routeIs('import.show') || request()->routeIs('import.store') ? 'aria-current=page' : '' }}>
+                                {{ __('Import') }}
+                            </a>
                         </li>
                     </li>
                     <li class="fr-nav__item">
@@ -104,10 +104,6 @@
                         </a>
                     </li>
                     <li class="fr-nav__item">
-                        <a class="fr-nav__link" href="{{ route('import.show') }}" target="_self"
-                           {{ request()->routeIs('import.show') || request()->routeIs('import.store') ? 'aria-current=page' : '' }}>
-                            {{ __('Import') }}
-                        </a>
                     </li>
                     <li class="fr-nav__item">
                         <a class="fr-nav__link" href="{{ route('messages.index') }}" target="_self"

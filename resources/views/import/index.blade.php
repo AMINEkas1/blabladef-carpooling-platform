@@ -25,7 +25,7 @@
             @endif
 
                 <div class="fr-card fr-card--shadow fr-p-4w">
-                    <form action="{{ route('import.store') }}" method="POST" enctype="multipart/form-data" id="import-form">
+                    <form action="{{ route('missions.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
 
                         <div id="drop-zone" class="fr-upload-group" role="group" aria-labelledby="file-input-label">
@@ -46,9 +46,10 @@
 
                         <div class="fr-btns-group fr-btns-group--right fr-mt-3w">
                             <button type="submit" class="fr-btn">
-                                Importer le fichier
+                                Analyser et Importer
                             </button>
                         </div>
+                        
                     </form>
                 </div>
             </div>
