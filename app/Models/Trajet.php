@@ -12,10 +12,10 @@ class Trajet extends Model
     /*
         dateDepart
     dateArrivee
-    HeureDepart 
+    HeureDepart
     QteBagages
     NbrPlaces
-    Description	
+    Description
     TrajetRegulier (boolean)
     Statut (boolean)
     Domicile_Base (boolean)
@@ -24,7 +24,7 @@ class Trajet extends Model
     Id_BaseMilitaire (cle etrangere) (belongs to BaseMilitaire Id_BaseMilitaire)
     Id_Jours (cle etrangere)
     Id_Vehicule (cle etrangere) (belongs to Vehicule)
-       
+
     */
 
     protected $fillable = [
@@ -50,11 +50,11 @@ class Trajet extends Model
         return $this->belongsTo(User::class);
     }
 
-   
+
 
     public function commune()
     {
-        return $this->belongsTo(Commune::class, 'id_commune', 'code_commune_insee');
+        return $this->belongsTo(Commune::class, 'id_commune', 'id');
     }
 
     public function baseMilitaire()
@@ -82,7 +82,7 @@ class Trajet extends Model
         return $this->hasMany(Alerte::class);
     }
 
-    
+
 
     public function updatePassengerCount()
 {

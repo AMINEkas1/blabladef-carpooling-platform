@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class BaseMilitaire extends Model
 {
+    protected $table = 'base_militaires';
     use HasFactory;
-
     protected $primaryKey = 'id_base_militaire';
     public $incrementing = true; // La clé primaire est auto-incrémentée
 

@@ -1,13 +1,50 @@
+@import '@gouvfr/dsfr/dist/dsfr/dsfr.min.css';
+@import '@gouvfr/dsfr/dist/utility/icons/icons.min.css';
+@import '@gouvfr/dsfr/dist/utility/utility.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+@import './dsfr-theme.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
-#rememberMe{
-    justify-content: space-between;
+/* Suppression du soulignement sur les liens de navigation */
+.fr-nav__link {
+    text-decoration: none !important;
 }
 
+/* Styles personnalisés pour l'intégration DSFR */
+.fr-card {
+    background-color: var(--background-default-grey);
+}
+
+/* Styles pour les cases à cocher avec labels */
+.fr-checkbox-group {
+    margin-bottom: 0.5rem;
+}
+
+/* Alignement des éléments pour les formulaires */
+.fr-input-group {
+    margin-bottom: 1rem;
+}
+
+/* Espacement texte */
 .text-sm {
     font-size: 0.875rem;
     line-height: 1.3rem;
+}
+
+/* Style pour masquer visuellement un élément mais le garder accessible */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
 }
