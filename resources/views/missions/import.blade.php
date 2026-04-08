@@ -7,20 +7,31 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+            <div class="bg-white shadow-sm sm:rounded-lg p-6">
 
                 @if(session('success'))
-                    <div style="color: green; margin-bottom: 20px;">{{ session('success') }}</div>
+                    <div style="color: green; margin-bottom: 20px;">
+                        {{ session('success') }}
+                    </div>
                 @endif
+
                 @if($errors->any())
-                    <div style="color: red; margin-bottom: 20px;">{{ $errors->first() }}</div>
+                    <div style="color: red; margin-bottom: 20px;">
+                        {{ $errors->first() }}
+                    </div>
                 @endif
 
                 <form action="{{ route('missions.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    <label for="file">Fichier d'extraction (CSV) :</label><br><br>
-                    <input type="file" name="file" id="file" required accept=".csv"><br><br>
-                    <button type="submit" style="padding: 10px 20px; background: #000091; color: white;">Analyser et Importer</button>
+
+                    <label>Fichier (CSV ou Excel) :</label><br><br>
+
+                    <input type="file" name="file" required accept=".csv,.xlsx,.xls"><br><br>
+
+                    <button type="submit"
+                        style="padding: 10px 20px; background: #000091; color: white;">
+                        Analyser et Importer
+                    </button>
                 </form>
 
             </div>
