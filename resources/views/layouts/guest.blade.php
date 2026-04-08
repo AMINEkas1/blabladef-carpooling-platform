@@ -31,16 +31,12 @@
             <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
                 <div class="fr-text--center fr-mb-4w">
                     <a href="/">
-                        <img src="{{ asset('images/blabladef-color.png') }}" alt="Application Logo" style="height:12rem;width:12rem;">
+                        <img src="{{ asset('images/blabladef-color.png') }}" alt="Application Logo" style="height:12rem; width:12rem; display: block; margin: 0 auto;">
                     </a>
                 </div>
 
-                <div class="fr-card fr-card--shadow fr-p-4w">
-                    <div class="fr-card__body">
-                        <div class="fr-card__content">
-                            {{ $slot }}
-                        </div>
-                    </div>
+                <div class="dsfr-form-panel fr-p-4w">
+                    {{ $slot }}
                 </div>
             </div>
         </div>
