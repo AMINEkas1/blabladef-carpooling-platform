@@ -21,8 +21,8 @@ Route::get('/', function () {
 
 Route::get('/vosTrajets', [TrajetController::class, 'vosTrajets'])->name('trajets.vosTrajets');
 // Import du fichier de trajets
-//Route::get('/import', [ImportController::class, 'show'])->name('import.show');
-//Route::post('/import', [ImportController::class, 'store'])->name('import.store');
+Route::get('/import', [ImportController::class, 'show'])->name('import.show');
+Route::post('/import', [ImportController::class, 'store'])->name('import.store');
 
 
 
