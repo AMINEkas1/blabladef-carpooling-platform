@@ -47,7 +47,7 @@ class Commune extends Model
      */
     protected $fillable = [
         'code_commune_insee',
-        'nom_de_la_commune',
+        'nom',                   // ← était 'nom_de_la_commune'
         'code_postal',
         'libelle_d_acheminement',
         'latitude',

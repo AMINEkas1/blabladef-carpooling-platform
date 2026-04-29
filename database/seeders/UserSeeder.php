@@ -4,33 +4,22 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
-
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-
+        // Création d'un utilisateur Administrateur par défaut pour le jury/client
         User::updateOrCreate(
-    ['email' => 'test@example.com'], // critère unique (email)
-    [
-        'name' => 'Test User',
-        'password' => bcrypt('password'), // important pour pouvoir te connecter
-    ]
+            ['email' => 'admin@blabladef.fr'],
+            [
+                'name' => 'Admin',
+                'firstname' => 'Jean',
+                'password' => Hash::make('password123'), // Mot de passe facile pour les tests
+            ]
         );
 
-         User::updateOrCreate(
-    ['email' => 'test2@example.com'], // critère unique (email)
-    [
-        'name' => 'Test User 2',
-        'password' => bcrypt('password'), // important pour pouvoir te connecter
-    ]
-        );
+        // (Optionnel) Tu peux rajouter d'autres faux utilisateurs ici si besoin
     }
 }
-
-

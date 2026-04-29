@@ -12,7 +12,7 @@ class CommuneController extends Controller
         $query = $request->input('q');
 
         // Filtre des communes basé sur la saisie de l'utilisateur
-        $communes = Commune::where('nom_de_la_commune', 'like', "%$query%")
+        $communes = Commune::where('nom', 'like', "%$query%")
             ->orWhere('code_postal', 'like', "%$query%")
             ->take(10) // Limite à 10 résultats
             ->get();
