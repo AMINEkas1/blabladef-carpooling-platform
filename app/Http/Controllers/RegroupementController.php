@@ -11,7 +11,8 @@ class RegroupementController extends Controller
     public function index(Request $request)
     {
         // On force des valeurs larges pour être sûr de voir des résultats
-        $rayon = (float) $request->get('rayon', 100); 
+        // Valeurs par défaut : 15 km de rayon, et 24h de marge
+        $rayon = (float) $request->get('rayon', 15); 
         $margeHeure = (float) $request->get('marge_heure', 72); 
         $margeSecondes = $margeHeure * 3600;
 

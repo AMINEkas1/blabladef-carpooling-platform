@@ -85,7 +85,7 @@ class ImportController extends Controller
             $statut      = $row['Statut'] ?? null;
             $antenne     = $row['Antenne'] ?? null;
 
-            // Calcul durée (⚠️ mieux en minutes)
+            // Calcul durée
             $dureeHeures = null;
             if ($dateAller && $dateRetour) {
                 $dureeHeures = $dateAller->diffInMinutes($dateRetour) / 60;
@@ -111,7 +111,7 @@ class ImportController extends Controller
             $index++;
         }
 
-        // 🔥 ICI : analyse + tri + check
+        // analyse + tri + check
         $analysis = $analysisService->analyze($resultats);
 
         return response()->json($analysis);

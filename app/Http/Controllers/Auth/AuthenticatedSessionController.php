@@ -28,7 +28,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // On redirige vers la page d'importation des missions
+        return redirect()->intended(route('missions.import', absolute: false));
     }
 
     /**
