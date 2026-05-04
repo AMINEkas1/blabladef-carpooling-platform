@@ -51,7 +51,8 @@ php artisan key:generate
 
 ### 4. Construction de la Base de Données (CRITIQUE)
 
-L'application utilise une base SQLite par défaut. La commande suivante va créer les tables, injecter un compte de test, et surtout importer le référentiel officiel des 36 000 communes de France (nécessaire à l'algorithme) :
+L'application utilise une base SQLite par défaut. La commande suivante est Obligatoire !! va créer les tables, injecter un compte de test, et surtout importer le référentiel officiel des 36 000 communes de France (nécessaire à l'algorithme) :
+⚠️ Sans les coordonnées GPS de ce seeder, l'algorithme ne pourra pas calculer les distances et le site plantera
 
 ```bash
 php artisan migrate:fresh --seed
@@ -67,6 +68,24 @@ php artisan serve
 
 Accès local : [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 
+
+> **Déploiement en Production (Serveur Sécurisé)**
+
+Conformément aux exigences de sécurité des SI de la Défense, l'application ne doit pas tourner avec des droits d'administrateur globaux en production.
+
+Un script d'initialisation SQL (init_db.sql) est fourni à la racine du projet. Il permet de :
+
+    1. Créer la base de données de production (blabladef).
+
+    2. Créer l'utilisateur technique requis (pool_auto).
+
+    3. Attribuer le principe du moindre privilège à cet utilisateur (uniquement les droits sur cette base).
+
+Commande pour configurer le serveur MySQL/MariaDB :
+```bash
+mysql -u root -p < init_db.sql
+```
+Une fois le script exécuté, dé-commentez la section "Production" dans votre fichier .env pour activer la connexion MySQL sécurisée.
 ---
 
 ## Mode Démonstration (Identifiants)
