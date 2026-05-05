@@ -3,27 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-<<<<<<< HEAD
 use Illuminate\Support\Facades\Log;
 use Spatie\SimpleExcel\SimpleExcelReader;
 use Carbon\Carbon;
 use App\Services\Demandes\DemandeAnalysisService;
-=======
-use App\Models\Commune;
->>>>>>> 415dec7d6bd92492d427d3cdbe6a60618e126b26
 
 class ImportController extends Controller
 {
     public function show() { return view('import.index'); }
 
-<<<<<<< HEAD
     /**
      * Traite le fichier uploadé.
      */
     public function store(Request $request, DemandeAnalysisService $analysisService)
-=======
-    public function store(Request $request)
->>>>>>> 415dec7d6bd92492d427d3cdbe6a60618e126b26
     {
         // On met 20 minutes car le fichier fait 39 000 lignes
         set_time_limit(1200);
@@ -75,7 +67,6 @@ class ImportController extends Controller
             \DB::commit(); // Validation finale
             fclose($handle);
 
-<<<<<<< HEAD
             // Extraction colonnes par NOM
             $label       = $row['Label mission'] ?? null;
             $categorie   = $row['Catégorisation'] ?? null;
@@ -129,10 +120,5 @@ class ImportController extends Controller
         } catch (\Exception $e) {
             return null;
         }
-=======
-            return back()->with('success', "Importation réussie : $count communes traitées et synchronisées !");
-        }
-        return back()->withErrors(['file' => "Erreur lors de la lecture du fichier."]);
->>>>>>> 415dec7d6bd92492d427d3cdbe6a60618e126b26
     }
 }
