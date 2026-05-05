@@ -53,6 +53,6 @@ class Mission extends Model
      */
     public function commune()
     {
-        return $this->belongsTo(Commune::class, 'commune_id', 'id');
+        return $this->belongsTo(Commune::class, 'commune_id', 'code_commune_insee');
     }
 }

@@ -33,38 +33,21 @@ class MissionImportController extends Controller
         DB::beginTransaction();
 
         try {
-
+            // --- PARTIE EXCEL (xlsx, xls) ---
             if (in_array($extension, ['xlsx', 'xls'])) {
-
                 $rows = Excel::toArray([], $file)[0];
-
                 foreach ($rows as $index => $data) {
-
                     if ($index === 0) continue;
-
                     if (!isset($data[7]) || !isset($data[1])) continue;
 
                     $numero = trim($data[1]);
                     if (empty($numero)) continue;
 
                     $destination = trim($data[7]);
+                    $dateAller = !empty($data[4]) ? date('Y-m-d H:i:s', strtotime($data[4])) : null;
+                    $dateRetour = !empty($data[5]) ? date('Y-m-d H:i:s', strtotime($data[5])) : null;
 
-                    $dateAller = !empty($data[4])
-                        ? date('Y-m-d H:i:s', strtotime($data[4]))
-                        : null;
-
-                    $dateRetour = !empty($data[5])
-                        ? date('Y-m-d H:i:s', strtotime($data[5]))
-                        : null;
-
-                    $codePostal = null;
-                    $communeId = null;
-
-                    if (preg_match('/\b\d{5}\b/', $destination, $matches)) {
-                        $codePostal = $matches[0];
-                        $commune = Commune::where('code_postal', $codePostal)->first();
-                        $communeId = $commune?->id;
-                    }
+                    $communeId = $this->findCommuneId($destination);
 
                     Mission::updateOrCreate(
                         ['numero_mission' => $numero],
@@ -82,15 +65,12 @@ class MissionImportController extends Controller
                         'date_aller' => $dateAller,
                         'date_retour' => $dateRetour
                     ];
-
                     $count++;
                 }
             }
-
+            // --- PARTIE CSV ---
             else {
-
                 $handle = fopen($file->getRealPath(), "r");
-
                 $separator = ",";
                 $headers = fgetcsv($handle, 1000, ",");
 
@@ -101,30 +81,16 @@ class MissionImportController extends Controller
                 }
 
                 while (($data = fgetcsv($handle, 1000, $separator)) !== FALSE) {
-
                     if (!isset($data[7]) || !isset($data[1])) continue;
 
                     $numero = trim($data[1]);
                     if (empty($numero)) continue;
 
                     $destination = trim($data[7]);
+                    $dateAller = !empty($data[4]) ? date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[4]))) : null;
+                    $dateRetour = !empty($data[5]) ? date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[5]))) : null;
 
-                    $dateAller = !empty($data[4])
-                        ? date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[4])))
-                        : null;
-
-                    $dateRetour = !empty($data[5])
-                        ? date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[5])))
-                        : null;
-
-                    $codePostal = null;
-                    $communeId = null;
-
-                    if (preg_match('/\b\d{5}\b/', $destination, $matches)) {
-                        $codePostal = $matches[0];
-                        $commune = Commune::where('code_postal', $codePostal)->first();
-                        $communeId = $commune?->id;
-                    }
+                    $communeId = $this->findCommuneId($destination);
 
                     Mission::updateOrCreate(
                         ['numero_mission' => $numero],
@@ -142,29 +108,44 @@ class MissionImportController extends Controller
                         'date_aller' => $dateAller,
                         'date_retour' => $dateRetour
                     ];
-
                     $count++;
                 }
-
                 fclose($handle);
             }
 
             DB::commit();
-
             return view('missions.resultats', [
                 'resultats' => array_slice($resultats, 0, 100),
                 'total' => $count
             ]);
 
         } catch (\Exception $e) {
-
             DB::rollBack();
-
             Log::error("Erreur import : " . $e->getMessage());
-
-            return back()->withErrors([
-                'file' => "Erreur : " . $e->getMessage()
-            ]);
+            return back()->withErrors(['file' => "Erreur : " . $e->getMessage()]);
         }
+    }
+
+    private function findCommuneId($destination)
+    {
+        $codePostal = null;
+        $commune = null;
+
+        if (preg_match('/\b(\d{5})\b\s*(.+)?/i', $destination, $matches)) {
+            $codePostal = $matches[1];
+            $nomVille = isset($matches[2]) ? strtoupper(trim($matches[2])) : '';
+
+            $query = Commune::where('code_postal', $codePostal);
+
+            if (!empty($nomVille)) {
+                $commune = (clone $query)->where('nom', 'LIKE', '%' . $nomVille . '%')->first();
+            }
+
+            if (!$commune) {
+                $commune = $query->first();
+            }
+        }
+
+        return $commune?->id;
     }
 }

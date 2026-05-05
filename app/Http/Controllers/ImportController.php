@@ -3,13 +3,27 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+<<<<<<< HEAD
+use Illuminate\Support\Facades\Log;
+use Spatie\SimpleExcel\SimpleExcelReader;
+use Carbon\Carbon;
+use App\Services\Demandes\DemandeAnalysisService;
+=======
 use App\Models\Commune;
+>>>>>>> 415dec7d6bd92492d427d3cdbe6a60618e126b26
 
 class ImportController extends Controller
 {
     public function show() { return view('import.index'); }
 
+<<<<<<< HEAD
+    /**
+     * Traite le fichier uploadé.
+     */
+    public function store(Request $request, DemandeAnalysisService $analysisService)
+=======
     public function store(Request $request)
+>>>>>>> 415dec7d6bd92492d427d3cdbe6a60618e126b26
     {
         // On met 20 minutes car le fichier fait 39 000 lignes
         set_time_limit(1200);
@@ -61,8 +75,64 @@ class ImportController extends Controller
             \DB::commit(); // Validation finale
             fclose($handle);
 
+<<<<<<< HEAD
+            // Extraction colonnes par NOM
+            $label       = $row['Label mission'] ?? null;
+            $categorie   = $row['Catégorisation'] ?? null;
+            $dateAller   = $this->parseExcelDate($row['Date effet à obtenir aller'] ?? null);
+            $dateRetour  = $this->parseExcelDate($row['Date effet à obtenir retour'] ?? null);
+            $destination = strtoupper(trim($row['Destination'] ?? ''));
+            $statut      = $row['Statut'] ?? null;
+            $antenne     = $row['Antenne'] ?? null;
+
+            // Calcul durée
+            $dureeHeures = null;
+            if ($dateAller && $dateRetour) {
+                $dureeHeures = $dateAller->diffInMinutes($dateRetour) / 60;
+            }
+
+            // slug categorie
+            $categorieSlug = $categorie
+                ? strtolower(str_replace(' ', '_', $categorie))
+                : null;
+
+            $resultats[] = [
+                'label'          => $label,
+                'categorie'      => $categorie,
+                'categorie_slug' => $categorieSlug,
+                'destination'    => $destination,
+                'date_aller'     => $dateAller?->format('d/m/Y H:i'),
+                'date_retour'    => $dateRetour?->format('d/m/Y H:i'),
+                'duree_heures'   => $dureeHeures,
+                'statut'         => $statut,
+                'antenne'        => $antenne
+            ];
+
+            $index++;
+        }
+
+        // analyse + tri + check
+        $analysis = $analysisService->analyze($resultats);
+
+        return response()->json($analysis);
+    }
+
+    /**
+     * Convertit une date texte en Carbon.
+     */
+    private function parseExcelDate($value)
+    {
+        if (!$value) return null;
+
+        try {
+            return Carbon::parse($value);
+        } catch (\Exception $e) {
+            return null;
+        }
+=======
             return back()->with('success', "Importation réussie : $count communes traitées et synchronisées !");
         }
         return back()->withErrors(['file' => "Erreur lors de la lecture du fichier."]);
+>>>>>>> 415dec7d6bd92492d427d3cdbe6a60618e126b26
     }
 }
