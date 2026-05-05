@@ -30,23 +30,27 @@
 
             <!-- Liste -->
             @foreach($resultats as $res)
-                <div class="mission-card bg-gray-100 p-5 rounded mb-4 shadow-sm flex justify-between items-start"
+                <div class="mission-card bg-gray-100 p-5 rounded mb-4 shadow-sm flex justify-between items-start border-l-4 {{ $res['commune_trouvee'] ? 'border-green-500' : 'border-red-500' }}"
                      data-id="{{ $res['numero'] }}">
 
                     <div>
-                        <p><strong>Mission n°{{ $res['numero'] }}</strong></p>
+                        <p class="flex items-center gap-2">
+                            <strong>Mission n°{{ $res['numero'] }}</strong>
+                            @if(!$res['commune_trouvee'])
+                                <span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded"></span>
+                            @else
+                                <span class="bg-green-100 text-green-700 text-xs px-2 py-1 rounded"></span>
+                            @endif
+                        </p>
 
-                        <p>Destination : {{ $res['destination'] }}</p>
+                        <p class="text-gray-700">Destination : {{ $res['destination'] ?: 'Non spécifiée' }}</p>
 
-                        <p>
+                        <p class="text-sm text-gray-600 mt-2">
                             Aller :
                             {{ $res['date_aller'] 
                                 ? \Carbon\Carbon::parse($res['date_aller'])->format('d/m/Y H:i') 
                                 : 'Non définie' }}
-                        </p>
-
-                        <p>
-                            Retour :
+                            | Retour :
                             {{ $res['date_retour'] 
                                 ? \Carbon\Carbon::parse($res['date_retour'])->format('d/m/Y H:i') 
                                 : 'Non définie' }}

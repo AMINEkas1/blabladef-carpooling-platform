@@ -52,7 +52,9 @@ php artisan key:generate
 ### 4. Construction de la Base de Données (CRITIQUE)
 
 L'application utilise une base SQLite par défaut. La commande suivante est Obligatoire !! va créer les tables, injecter un compte de test, et surtout importer le référentiel officiel des 36 000 communes de France (nécessaire à l'algorithme) :
-⚠️ Sans les coordonnées GPS de ce seeder, l'algorithme ne pourra pas calculer les distances et le site plantera
+⚠️ Sans les coordonnées GPS de ce seeder, l'algorithme ne pourra pas calculer les distances et le site plantera.
+
+Si vous comptez utiliser sqlite comme moteur de base de données, il faut d'abord créer un fichier database.sqlite dans le dossier database.
 
 ```bash
 php artisan migrate:fresh --seed

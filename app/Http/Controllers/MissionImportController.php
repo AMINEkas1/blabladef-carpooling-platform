@@ -22,7 +22,7 @@ class MissionImportController extends Controller
         set_time_limit(300);
 
         $request->validate([
-            'file' => 'required|mimes:csv,txt,xlsx,xls'
+            'file' => 'required|mimes:csv,txt,xlsx,xls,bin'
         ]);
 
         $file = $request->file('file');
@@ -34,99 +34,93 @@ class MissionImportController extends Controller
         DB::beginTransaction();
 
         try {
-            // --- PARTIE EXCEL (xlsx, xls) ---
-            if (in_array($extension, ['xlsx', 'xls'])) {
-    $rows = Excel::toArray([], $file)[0];
-    foreach ($rows as $index => $data) {
-        if ($index === 0) continue;
-        if (!isset($data[7]) || !isset($data[1])) continue;
+            Mission::query()->delete();
 
-        $numero = trim($data[1]);
-        if (empty($numero)) continue;
+            if (in_array($extension, ['xlsx', 'xls', 'bin'])) {
+                $sheets = Excel::toArray([], $file);
+                foreach ($sheets as $rows) {
+                    if (empty($rows)) continue;
 
-        $destination = trim($data[7]);
-        
-        $dateAller = null;
-        if (!empty($data[4])) {
-            // Si c'est un nombre (format brut Excel), on le convertit avec PhpSpreadsheet
-            if (is_numeric($data[4])) {
-                $dateAller = Date::excelToDateTimeObject($data[4])->format('Y-m-d H:i:s');
-            } else {
-                // Sinon (si c'est déjà du texte), on sécurise le format
-                $dateAller = date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[4])));
-            }
-        }
+                    // Détection des colonnes par les headers
+                    $mapping = $this->detectColumns($rows[0]);
+                    
+                    foreach ($rows as $index => $data) {
+                        if ($index === 0 && $mapping['detected']) continue; // Skip header row if detected
+                        
+                        $numero = isset($data[$mapping['numero']]) ? trim($data[$mapping['numero']]) : null;
+                        
+                        // Sécurité : si le numéro ressemble à un header ou est vide, on passe
+                        if (empty($numero) || str_contains(strtolower($numero), 'mission')) continue;
 
-        $dateRetour = null;
-        if (!empty($data[5])) {
-            if (is_numeric($data[5])) {
-                $dateRetour = Date::excelToDateTimeObject($data[5])->format('Y-m-d H:i:s');
-            } else {
-                $dateRetour = date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[5])));
-            }
-        }
-        // ----------------------------------
+                        $destination = isset($data[$mapping['destination']]) ? trim($data[$mapping['destination']]) : '';
+                        $label = isset($data[$mapping['label']]) ? trim($data[$mapping['label']]) : null;
+                        
+                        $dateAller = $this->parseDate($data[$mapping['date_aller']] ?? null);
+                        $dateRetour = $this->parseDate($data[$mapping['date_retour']] ?? null);
 
-        $communeId = $this->findCommuneId($destination);
+                        $communeId = $this->findCommuneId($destination);
 
-                    Mission::updateOrCreate(
-                        ['numero_mission' => $numero],
-                        [
+                        Mission::create([
+                            'numero_mission' => $numero,
+                            'label_mission' => $label,
                             'date_aller' => $dateAller,
                             'date_retour' => $dateRetour,
                             'destination_brute' => $destination,
-                            'commune_id' => $communeId
-                        ]
-                    );
+                            'commune_id' => $communeId,
+                            'places_libres' => 3
+                        ]);
 
-                    $resultats[] = [
-                        'numero' => $numero,
-                        'destination' => $destination,
-                        'date_aller' => $dateAller,
-                        'date_retour' => $dateRetour
-                    ];
-                    $count++;
+                        $resultats[] = [
+                            'numero' => $numero,
+                            'destination' => $destination,
+                            'date_aller' => $dateAller,
+                            'date_retour' => $dateRetour,
+                            'commune_trouvee' => !empty($communeId)
+                        ];
+                        $count++;
+                    }
                 }
             }
-            // --- PARTIE CSV ---
             else {
+                // CSV logic remains similar but could use detectColumns too if we read first row
                 $handle = fopen($file->getRealPath(), "r");
                 $separator = ",";
-                $headers = fgetcsv($handle, 1000, ",");
+                $firstLine = fgets($handle);
+                rewind($handle);
 
-                if (count($headers) <= 1) {
-                    rewind($handle);
-                    $headers = fgetcsv($handle, 1000, ";");
-                    $separator = ";";
-                }
+                if (str_contains($firstLine, ';')) $separator = ";";
+                
+                $headers = fgetcsv($handle, 1000, $separator);
+                $mapping = $this->detectColumns($headers);
 
                 while (($data = fgetcsv($handle, 1000, $separator)) !== FALSE) {
-                    if (!isset($data[7]) || !isset($data[1])) continue;
+                    $numero = isset($data[$mapping['numero']]) ? trim($data[$mapping['numero']]) : null;
+                    if (empty($numero) || str_contains(strtolower($numero), 'mission')) continue;
 
-                    $numero = trim($data[1]);
-                    if (empty($numero)) continue;
-
-                    $destination = trim($data[7]);
-                    $dateAller = !empty($data[4]) ? date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[4]))) : null;
-                    $dateRetour = !empty($data[5]) ? date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[5]))) : null;
+                    $destination = isset($data[$mapping['destination']]) ? trim($data[$mapping['destination']]) : '';
+                    $label = isset($data[$mapping['label']]) ? trim($data[$mapping['label']]) : null;
+                    
+                    $dateAller = $this->parseDate($data[$mapping['date_aller']] ?? null);
+                    $dateRetour = $this->parseDate($data[$mapping['date_retour']] ?? null);
 
                     $communeId = $this->findCommuneId($destination);
 
-                    Mission::updateOrCreate(
-                        ['numero_mission' => $numero],
-                        [
-                            'date_aller' => $dateAller,
-                            'date_retour' => $dateRetour,
-                            'destination_brute' => $destination,
-                            'commune_id' => $communeId
-                        ]
-                    );
+                    Mission::create([
+                        'numero_mission' => $numero,
+                        'label_mission' => $label,
+                        'date_aller' => $dateAller,
+                        'date_retour' => $dateRetour,
+                        'destination_brute' => $destination,
+                        'commune_id' => $communeId,
+                        'places_libres' => 3
+                    ]);
 
                     $resultats[] = [
                         'numero' => $numero,
                         'destination' => $destination,
                         'date_aller' => $dateAller,
-                        'date_retour' => $dateRetour
+                        'date_retour' => $dateRetour,
+                        'commune_trouvee' => !empty($communeId)
                     ];
                     $count++;
                 }
@@ -135,7 +129,7 @@ class MissionImportController extends Controller
 
             DB::commit();
             return view('missions.resultats', [
-                'resultats' => array_slice($resultats, 0, 100),
+                'resultats' => $resultats, // On affiche tout maintenant
                 'total' => $count
             ]);
 
@@ -146,14 +140,83 @@ class MissionImportController extends Controller
         }
     }
 
+    /**
+     * Tente de détecter les index des colonnes basées sur les noms des headers.
+     */
+    private function detectColumns(array $headerRow)
+    {
+        $mapping = [
+            'numero' => 1,      // Défaut B
+            'label' => 2,       // Défaut C
+            'date_aller' => 4,  // Défaut E
+            'date_retour' => 5, // Défaut F
+            'destination' => 7, // Défaut H
+            'detected' => false
+        ];
+
+        foreach ($headerRow as $index => $value) {
+            $val = strtolower(trim((string)$value));
+            if (empty($val)) continue;
+
+            if (str_contains($val, 'n°') || str_contains($val, 'numero') || str_contains($val, 'no mission')) {
+                $mapping['numero'] = $index;
+                $mapping['detected'] = true;
+            } elseif (str_contains($val, 'label') || str_contains($val, 'libellé')) {
+                $mapping['label'] = $index;
+            } elseif (str_contains($val, 'aller') || (str_contains($val, 'date') && !str_contains($val, 'retour'))) {
+                $mapping['date_aller'] = $index;
+            } elseif (str_contains($val, 'retour')) {
+                $mapping['date_retour'] = $index;
+            } elseif (str_contains($val, 'destination') || str_contains($val, 'lieu')) {
+                $mapping['destination'] = $index;
+            }
+        }
+
+        return $mapping;
+    }
+
+    /**
+     * Parse une date provenant d'Excel ou CSV de manière robuste.
+     */
+    private function parseDate($value)
+    {
+        if (empty($value)) return null;
+
+        try {
+            // Si c'est déjà un objet DateTime (Maatwebsite Excel peut le faire)
+            if ($value instanceof \DateTimeInterface) {
+                return $value->format('Y-m-d H:i:s');
+            }
+
+            // Si c'est un nombre (format brut Excel serial date)
+            if (is_numeric($value) && $value > 40000 && $value < 60000) {
+                return Date::excelToDateTimeObject($value)->format('Y-m-d H:i:s');
+            }
+
+            // Sinon on tente un parsing texte
+            $cleanValue = str_replace('/', '-', (string)$value);
+            $ts = strtotime($cleanValue);
+            
+            return $ts ? date('Y-m-d H:i:s', $ts) : null;
+
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
     private function findCommuneId($destination)
     {
+        if (empty($destination)) return null;
+
         $codePostal = null;
         $commune = null;
 
-        if (preg_match('/\b(\d{5})\b\s*(.+)?/i', $destination, $matches)) {
+        // 1. On cherche un code postal à 5 chiffres
+        if (preg_match('/(\d{5})/', $destination, $matches)) {
             $codePostal = $matches[1];
-            $nomVille = isset($matches[2]) ? strtoupper(trim($matches[2])) : '';
+            $nomVille = strtoupper(trim(str_replace($codePostal, '', $destination)));
+            $nomVille = preg_replace('/[^A-Z]/', ' ', $nomVille);
+            $nomVille = trim(preg_replace('/\s+/', ' ', $nomVille));
 
             $query = Commune::where('code_postal', $codePostal);
 
@@ -164,8 +227,13 @@ class MissionImportController extends Controller
             if (!$commune) {
                 $commune = $query->first();
             }
+        } 
+        // 2. Fallback pour les codes postaux à 4 chiffres (Excel qui a sauté le 0 initial)
+        elseif (preg_match('/^\b(\d{4})\b$/', trim($destination), $matches)) {
+            $codePostal = str_pad($matches[1], 5, '0', STR_PAD_LEFT);
+            $commune = Commune::where('code_postal', $codePostal)->first();
         }
 
-        return $commune?->id;
+        return $commune?->code_commune_insee ?? $commune?->id;
     }
 }
