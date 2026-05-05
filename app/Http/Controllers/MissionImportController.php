@@ -8,6 +8,7 @@ use App\Models\Commune;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class MissionImportController extends Controller
 {
@@ -35,19 +36,38 @@ class MissionImportController extends Controller
         try {
             // --- PARTIE EXCEL (xlsx, xls) ---
             if (in_array($extension, ['xlsx', 'xls'])) {
-                $rows = Excel::toArray([], $file)[0];
-                foreach ($rows as $index => $data) {
-                    if ($index === 0) continue;
-                    if (!isset($data[7]) || !isset($data[1])) continue;
+    $rows = Excel::toArray([], $file)[0];
+    foreach ($rows as $index => $data) {
+        if ($index === 0) continue;
+        if (!isset($data[7]) || !isset($data[1])) continue;
 
-                    $numero = trim($data[1]);
-                    if (empty($numero)) continue;
+        $numero = trim($data[1]);
+        if (empty($numero)) continue;
 
-                    $destination = trim($data[7]);
-                    $dateAller = !empty($data[4]) ? date('Y-m-d H:i:s', strtotime($data[4])) : null;
-                    $dateRetour = !empty($data[5]) ? date('Y-m-d H:i:s', strtotime($data[5])) : null;
+        $destination = trim($data[7]);
+        
+        $dateAller = null;
+        if (!empty($data[4])) {
+            // Si c'est un nombre (format brut Excel), on le convertit avec PhpSpreadsheet
+            if (is_numeric($data[4])) {
+                $dateAller = Date::excelToDateTimeObject($data[4])->format('Y-m-d H:i:s');
+            } else {
+                // Sinon (si c'est déjà du texte), on sécurise le format
+                $dateAller = date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[4])));
+            }
+        }
 
-                    $communeId = $this->findCommuneId($destination);
+        $dateRetour = null;
+        if (!empty($data[5])) {
+            if (is_numeric($data[5])) {
+                $dateRetour = Date::excelToDateTimeObject($data[5])->format('Y-m-d H:i:s');
+            } else {
+                $dateRetour = date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $data[5])));
+            }
+        }
+        // ----------------------------------
+
+        $communeId = $this->findCommuneId($destination);
 
                     Mission::updateOrCreate(
                         ['numero_mission' => $numero],
