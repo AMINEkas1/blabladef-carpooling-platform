@@ -7,19 +7,36 @@ use App\Models\Mission;
 use App\Models\Commune;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class MissionImportController extends Controller
 {
+    private $communesCache = null;
+
     public function show()
     {
         return view('missions.import');
     }
 
+    private function getCommunes()
+    {
+        if ($this->communesCache === null) {
+            $this->communesCache = Commune::all()->map(function($c) {
+                return (object)[
+                    'id' => $c->code_commune_insee,
+                    'nom' => Str::ascii(mb_strtoupper($c->nom, 'UTF-8')),
+                    'cp' => $c->code_postal
+                ];
+            });
+        }
+        return $this->communesCache;
+    }
+
     public function store(Request $request)
     {
-        set_time_limit(300);
+        set_time_limit(600);
 
         $request->validate([
             'file' => 'required|mimes:csv,txt,xlsx,xls,bin'
@@ -41,16 +58,13 @@ class MissionImportController extends Controller
                 foreach ($sheets as $rows) {
                     if (empty($rows)) continue;
 
-                    // Détection des colonnes par les headers
                     $mapping = $this->detectColumns($rows[0]);
                     
                     foreach ($rows as $index => $data) {
-                        if ($index === 0 && $mapping['detected']) continue; // Skip header row if detected
+                        if ($index === 0 && $mapping['detected']) continue; 
                         
                         $numero = isset($data[$mapping['numero']]) ? trim($data[$mapping['numero']]) : null;
-                        
-                        // Sécurité : si le numéro ressemble à un header ou est vide, on passe
-                        if (empty($numero) || str_contains(strtolower($numero), 'mission')) continue;
+                        if (empty($numero)) continue;
 
                         $destination = isset($data[$mapping['destination']]) ? trim($data[$mapping['destination']]) : '';
                         $label = isset($data[$mapping['label']]) ? trim($data[$mapping['label']]) : null;
@@ -60,15 +74,17 @@ class MissionImportController extends Controller
 
                         $communeId = $this->findCommuneId($destination);
 
-                        Mission::create([
-                            'numero_mission' => $numero,
-                            'label_mission' => $label,
-                            'date_aller' => $dateAller,
-                            'date_retour' => $dateRetour,
-                            'destination_brute' => $destination,
-                            'commune_id' => $communeId,
-                            'places_libres' => 3
-                        ]);
+                        Mission::updateOrCreate(
+                            ['numero_mission' => $numero],
+                            [
+                                'label_mission' => $label,
+                                'date_aller' => $dateAller,
+                                'date_retour' => $dateRetour,
+                                'destination_brute' => $destination,
+                                'commune_id' => $communeId,
+                                'places_libres' => 3
+                            ]
+                        );
 
                         $resultats[] = [
                             'numero' => $numero,
@@ -82,7 +98,7 @@ class MissionImportController extends Controller
                 }
             }
             else {
-                // CSV logic remains similar but could use detectColumns too if we read first row
+                // CSV logic
                 $handle = fopen($file->getRealPath(), "r");
                 $separator = ",";
                 $firstLine = fgets($handle);
@@ -95,7 +111,7 @@ class MissionImportController extends Controller
 
                 while (($data = fgetcsv($handle, 1000, $separator)) !== FALSE) {
                     $numero = isset($data[$mapping['numero']]) ? trim($data[$mapping['numero']]) : null;
-                    if (empty($numero) || str_contains(strtolower($numero), 'mission')) continue;
+                    if (empty($numero)) continue;
 
                     $destination = isset($data[$mapping['destination']]) ? trim($data[$mapping['destination']]) : '';
                     $label = isset($data[$mapping['label']]) ? trim($data[$mapping['label']]) : null;
@@ -105,15 +121,17 @@ class MissionImportController extends Controller
 
                     $communeId = $this->findCommuneId($destination);
 
-                    Mission::create([
-                        'numero_mission' => $numero,
-                        'label_mission' => $label,
-                        'date_aller' => $dateAller,
-                        'date_retour' => $dateRetour,
-                        'destination_brute' => $destination,
-                        'commune_id' => $communeId,
-                        'places_libres' => 3
-                    ]);
+                    Mission::updateOrCreate(
+                        ['numero_mission' => $numero],
+                        [
+                            'label_mission' => $label,
+                            'date_aller' => $dateAller,
+                            'date_retour' => $dateRetour,
+                            'destination_brute' => $destination,
+                            'commune_id' => $communeId,
+                            'places_libres' => 3
+                        ]
+                    );
 
                     $resultats[] = [
                         'numero' => $numero,
@@ -129,7 +147,7 @@ class MissionImportController extends Controller
 
             DB::commit();
             return view('missions.resultats', [
-                'resultats' => $resultats, // On affiche tout maintenant
+                'resultats' => $resultats,
                 'total' => $count
             ]);
 
@@ -140,34 +158,38 @@ class MissionImportController extends Controller
         }
     }
 
-    /**
-     * Tente de détecter les index des colonnes basées sur les noms des headers.
-     */
     private function detectColumns(array $headerRow)
     {
         $mapping = [
-            'numero' => 1,      // Défaut B
-            'label' => 2,       // Défaut C
-            'date_aller' => 4,  // Défaut E
-            'date_retour' => 5, // Défaut F
-            'destination' => 7, // Défaut H
+            'numero' => 1,
+            'label' => 2,
+            'date_aller' => 4,
+            'date_retour' => 5,
+            'destination' => 7,
             'detected' => false
         ];
 
         foreach ($headerRow as $index => $value) {
-            $val = strtolower(trim((string)$value));
+            $val = Str::ascii(strtolower(trim((string)$value)));
             if (empty($val)) continue;
 
-            if (str_contains($val, 'n°') || str_contains($val, 'numero') || str_contains($val, 'no mission')) {
+            // 1. On détecte d'abord le LABEL/NOM pour éviter qu'il ne soit pris pour un numéro
+            if (str_contains($val, 'label') || str_contains($val, 'libelle') || str_contains($val, 'nom') || str_contains($val, 'objet')) {
+                $mapping['label'] = $index;
+            } 
+            // 2. On détecte le NUMÉRO (plus sélectif)
+            elseif (str_contains($val, 'n°') || str_contains($val, 'num') || str_contains($val, 'id') || $val === 'no' || $val === 'n') {
                 $mapping['numero'] = $index;
                 $mapping['detected'] = true;
-            } elseif (str_contains($val, 'label') || str_contains($val, 'libellé')) {
-                $mapping['label'] = $index;
-            } elseif (str_contains($val, 'aller') || (str_contains($val, 'date') && !str_contains($val, 'retour'))) {
+            }
+            // 3. Détection des dates
+            elseif (str_contains($val, 'aller') || (str_contains($val, 'date') && !str_contains($val, 'retour'))) {
                 $mapping['date_aller'] = $index;
             } elseif (str_contains($val, 'retour')) {
                 $mapping['date_retour'] = $index;
-            } elseif (str_contains($val, 'destination') || str_contains($val, 'lieu')) {
+            } 
+            // 4. Détection de la destination
+            elseif (str_contains($val, 'destination') || str_contains($val, 'lieu') || str_contains($val, 'ville') || str_contains($val, 'arrivee')) {
                 $mapping['destination'] = $index;
             }
         }
@@ -175,30 +197,20 @@ class MissionImportController extends Controller
         return $mapping;
     }
 
-    /**
-     * Parse une date provenant d'Excel ou CSV de manière robuste.
-     */
     private function parseDate($value)
     {
         if (empty($value)) return null;
 
         try {
-            // Si c'est déjà un objet DateTime (Maatwebsite Excel peut le faire)
             if ($value instanceof \DateTimeInterface) {
                 return $value->format('Y-m-d H:i:s');
             }
-
-            // Si c'est un nombre (format brut Excel serial date)
             if (is_numeric($value) && $value > 40000 && $value < 60000) {
                 return Date::excelToDateTimeObject($value)->format('Y-m-d H:i:s');
             }
-
-            // Sinon on tente un parsing texte
             $cleanValue = str_replace('/', '-', (string)$value);
             $ts = strtotime($cleanValue);
-            
             return $ts ? date('Y-m-d H:i:s', $ts) : null;
-
         } catch (\Exception $e) {
             return null;
         }
@@ -208,32 +220,47 @@ class MissionImportController extends Controller
     {
         if (empty($destination)) return null;
 
-        $codePostal = null;
-        $commune = null;
-
-        // 1. On cherche un code postal à 5 chiffres
-        if (preg_match('/(\d{5})/', $destination, $matches)) {
-            $codePostal = $matches[1];
-            $nomVille = strtoupper(trim(str_replace($codePostal, '', $destination)));
-            $nomVille = preg_replace('/[^A-Z]/', ' ', $nomVille);
-            $nomVille = trim(preg_replace('/\s+/', ' ', $nomVille));
-
-            $query = Commune::where('code_postal', $codePostal);
-
-            if (!empty($nomVille)) {
-                $commune = (clone $query)->where('nom', 'LIKE', '%' . $nomVille . '%')->first();
-            }
-
-            if (!$commune) {
-                $commune = $query->first();
-            }
-        } 
-        // 2. Fallback pour les codes postaux à 4 chiffres (Excel qui a sauté le 0 initial)
-        elseif (preg_match('/^\b(\d{4})\b$/', trim($destination), $matches)) {
-            $codePostal = str_pad($matches[1], 5, '0', STR_PAD_LEFT);
-            $commune = Commune::where('code_postal', $codePostal)->first();
+        $normDest = Str::ascii(mb_strtoupper(trim($destination), 'UTF-8'));
+        
+        $cp = null;
+        if (preg_match('/(\d{4,5})/', $normDest, $matches)) {
+            $cp = $matches[1];
         }
 
-        return $commune?->code_commune_insee ?? $commune?->id;
+        $nom = $normDest;
+        if ($cp) $nom = str_replace($cp, '', $normDest);
+        $nom = preg_replace('/[^A-Z]/', ' ', $nom);
+        $nom = trim(preg_replace('/\s+/', ' ', $nom));
+
+        $communes = $this->getCommunes();
+
+        if ($cp && $nom) {
+            $cpPadded = str_pad($cp, 5, '0', STR_PAD_LEFT);
+            foreach ($communes as $c) {
+                if (($c->cp === $cp || $c->cp === $cpPadded) && (str_contains($nom, $c->nom) || str_contains($c->nom, $nom))) {
+                    return $c->id;
+                }
+            }
+        }
+
+        if ($nom) {
+            foreach ($communes as $c) {
+                if ($c->nom === $nom) return $c->id;
+            }
+            if (strlen($nom) > 3) {
+                foreach ($communes as $c) {
+                    if (str_contains($nom, $c->nom) || str_contains($c->nom, $nom)) return $c->id;
+                }
+            }
+        }
+
+        if ($cp) {
+            $cpPadded = str_pad($cp, 5, '0', STR_PAD_LEFT);
+            foreach ($communes as $c) {
+                if ($c->cp === $cp || $c->cp === $cpPadded) return $c->id;
+            }
+        }
+
+        return null;
     }
 }
